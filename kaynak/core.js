@@ -1075,7 +1075,7 @@ function newDay(){gider();S.d++;gdK=1;S.fr=0;hfB=S.d%7?0:1;ebS();
   o.ok=1;const x=jobTl(o)*.1,y=putIn(o.p,o.got,1);cg('ceza',-x,o.who+' malı zamanında alamadı');const f=ofP(o.p)[0];if(f)add(f,'oth',x);say(o.who+' malı zamanında alamadı, '+tl(x)+' ceza');
   S.gec=[{d:S.d,who:o.who,p:o.p,n:o.n,got:o.got,x,y:y>1?1:0},...(S.gec||[])].slice(0,3)}S.os=S.os.filter(o=>!o.ok);
  if(gone){for(const d of[...S.deals].sort((a,b)=>(a.k=='m')-(b.k=='m')))if(fO(d.f)&&sdP(fO(d.f).p)<2)awy.soz+=giveDl(d);for(const d of S.deals)if(d.k=='m')d.end++} // oyuncu yokken sözleşmeye depodan mal verilir, yetmezse bekler
- for(const d of[...S.deals])if(d.k=='m'&&fO(d.f)&&!dlDone(d)&&dlA(d)<uv(fO(d.f).p)*.5&&stk(fO(d.f).p)>=dlA(d))giveDl(d); // küsurat kalmasın
+ for(const d of[...S.deals])if(d.k=='m'&&fO(d.f)&&sdP(fO(d.f).p)<2&&!dlDone(d)&&dlA(d)<uv(fO(d.f).p)*.5&&stk(fO(d.f).p)>=dlA(d))giveDl(d); // küsurat kalmasın
  for(const d of[...S.deals])if(fO(d.f)&&dlDone(d))dlEnd(d,'Mal tamam',1);
  for(const d of S.deals)if(d.k=='m'&&S.d>=d.end){const f=fO(d.f),x=dlA(d)*d.pf*.2;cg('ceza',-x,d.who+' sözleşmesi yetişmedi');if(f)add(f,'oth',x);dlEnd(d,'Yetişmedi, '+tl(x)+' ceza')}
  sdDay();bekDay();tsDay();emDay();isDay();tzDay();hdDay();lojik();ktDay();kzDay();geDay();mrDay();ihDay();btDay();
