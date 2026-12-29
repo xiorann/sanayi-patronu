@@ -569,16 +569,16 @@ function boss(f){const log=t=>{if(f.lg[0]?.[0]==t)f.lg[0][1]++;else f.lg=[[t,1],
 // depo müdürü: hammadde, sevkiyat, satış
 const LK={yan:['Yan malzemeyi alsın','İhtiyaç kadar alır, fazlasını almaz.'],raw:['Hammaddeyi alsın','Üç günlükten az kalınca bir haftalık alır.'],ship:['Kendi aracını kullansın','Yurt içi işlerde boş aracın varsa onu yollar.'],hire:['Depo personeli alsın','Depoların kadrosunu tam tutar.'],sell:['Mal satsın','Depodaki mala uyan kârlı işleri senin yerine satar. Sözleşmelerin malına dokunmaz.'],soz:['Sözleşme yapsın','Kârlı ve fabrikanın yetişeceği sözleşmeyi imzalar, malını da verir.'],em:['Depoya müşteri bulsun','İyi ödeyenin malını alır, deponun üçte birini senin malına boş bırakır.']};
 // sözleşmelere ayrılan mal; müdür bunu başka işe satmaz
-const rsv=p=>S.deals.reduce((a,d)=>a+(fO(d.f)?.p==p?Math.max(0,dlW(d)):0),0)+prN(p)/6;
+const rsv=(p,k)=>S.deals.reduce((a,d)=>a+(fO(d.f)?.p==p&&!(k&&fO(d.f).kp)?Math.max(0,dlW(d)):0),0)+prN(p)/6;
 // müdür en iyi fiyatlı, kârlı ve üretimin yetişeceği teklifi imzalar
-function mgSign(){while(S.deals.length<slots()){const l=S.od.map((d,i)=>({d,i,f:fO(d.f)})).filter(({d,f})=>f&&!f.b&&!sdP(f.p)&&staff(f)&&!rOut(f)&&dlN(d)-rawP(f)-P[f.p].en>=.12&&S.deals.reduce((a,x)=>a+(x.f==f.id?x.v:0),0)+d.v<=capM(f)*(1-tasSh(f))*.85-prN(f.p)&&S.deals.reduce((a,x)=>a+(fO(x.f)?dlM(x):0),dlM(d))<=S.cash+shT()).sort((a,b)=>dlN(b.d)-dlN(a.d))[0];if(!l){if(S.d>=(S.odd||0)){S.odd=S.d+7;mkDeals()}return}const d=signDl(l.i);d.mu=1;mj('soz',d.who+': '+(d.k=='m'?amt(l.f.p,d.q):'haftada '+amt(l.f.p,d.v*WK))+' '+pAd(l.f.p),(d.k=='m'?d.q:d.v*WK*d.t)*d.pf);awy.im++;say('Müdür '+d.who+' ile sözleşme imzaladı')}}
+function mgSign(){while(S.deals.length<slots()){const l=S.od.map((d,i)=>({d,i,f:fO(d.f)})).filter(({d,f})=>f&&!f.b&&!f.kp&&staff(f)&&!rOut(f)&&dlN(d)-rawP(f)-P[f.p].en>=.12&&S.deals.reduce((a,x)=>a+(x.f==f.id?x.v:0),0)+d.v<=capM(f)*(1-tasSh(f))*.85-prN(f.p)&&S.deals.reduce((a,x)=>a+(fO(x.f)?dlM(x):0),dlM(d))<=S.cash+shT()).sort((a,b)=>dlN(b.d)-dlN(a.d))[0];if(!l){if(S.d>=(S.odd||0)){S.odd=S.d+7;mkDeals()}return}const d=signDl(l.i);d.mu=1;mj('soz',d.who+': '+(d.k=='m'?amt(l.f.p,d.q):'haftada '+amt(l.f.p,d.v*WK))+' '+pAd(l.f.p),(d.k=='m'?d.q:d.v*WK*d.t)*d.pf);awy.im++;say('Müdür '+d.who+' ile sözleşme imzaladı')}}
 // müdürün yaptıkları: gün, tür, ne yaptı, para. Aynı gün aynı iş tek satırda toplanır
 function mj(k,n,v=0){const l=S.mj;for(let i=0;i<l.length&&i<12&&l[i][0]==S.d;i++)if(l[i][1]==k&&l[i][2]==n){l[i][3]+=v;return}l.unshift([S.d,k,n,v]);if(l.length>80)l.length=80}
 function lojik(){if(!S.lo.mg)return;const t=S.lo.tk;if(t.raw)for(const f of open_())if(!f.oto&&staff(f)&&rawD(f)<3&&ktD(f,7)>0&&rawC(f,ktD(f,7))<S.cash){const b=bt(f),d=ktD(f,7);mj('ham',fN(f)+' için '+d+' günlük '+(b=='y'?'yan malzeme':'hammadde')+' aldı',-rawC(f,d));buyRaw(f,d)}
  if(t.hire)for(const d of okD())while(d.w<dN(d)&&S.cash>wage(C[d.c])){cg('ise',-wage(C[d.c])*ISE,'Müdür depo personeli aldı');mj('ise','Depo personeli aldı, '+C[d.c].ad,-wage(C[d.c])*ISE);d.w++}
  if(t.soz)mgSign();
- if(t.sell||t.soz)for(const d of[...S.deals])if(fO(d.f)&&sdP(fO(d.f).p)<2&&stk(fO(d.f).p)>=Math.min(dlW(d),dayR(fO(d.f)))){const n=pAd(fO(d.f).p),v=giveDl(d);if(v)mj('tes',d.who+' sözleşmesine '+n+' verdi',v)}
- if(t.sell)for(const o of S.os.filter(o=>!o.on).sort((a,b)=>b.pf-a.pf))if(!sdP(o.p)&&stk(o.p)-rsv(o.p)>=o.q&&jobNet(o)>0){o.mu=1;mj('sat',o.who+': '+amt(o.p,o.q)+' '+pAd(o.p),jobTl(o));takeJob(o,t.ship);awy.is++}
+ if(t.sell||t.soz)for(const d of[...S.deals])if(fO(d.f)&&(fO(d.f).kp||0)<2&&avA(fO(d.f).p,d.f)>=Math.min(dlW(d),dayR(fO(d.f)))){const n=pAd(fO(d.f).p),v=giveDl(d,0,1);if(v)mj('tes',d.who+' sözleşmesine '+n+' verdi',v)}
+ if(t.sell)for(const o of S.os.filter(o=>!o.on).sort((a,b)=>b.pf-a.pf))if(avA(o.p)-rsv(o.p,1)>=o.q&&jobNet(o)>0){o.mu=1;mj('sat',o.who+': '+amt(o.p,o.q)+' '+pAd(o.p),jobTl(o));takeJob(o,t.ship);awy.is++}
  if(t.em)for(const o of[...S.di].sort((a,b)=>b.pf-a.pf)){const d=dOf(o.d);if(d&&o.pf>=.95&&eU(d)+o.pl<=dCap(d)*.67&&takeEm(o))mj('em',EW[o.i]+': '+o.pl+' palet, '+o.T+' gün',o.fee*o.T)}}
 /* ---------- hazır işletmeler: çalışır hâlde devralınır, her gün para getirir ----------
  tür: ad, bedel Mn ₺, kaç ayda kendini öder (vergi sonrası), çalışan, cironun mala giden payı, aylık kira bin ₺, giden mal */
@@ -686,9 +686,14 @@ const bjCek=()=>{const x=S.ku?.bj;if(!x||x.son)return;kuB();x.p.push(krt());if(b
 /* ---------- gün ---------- */
 const rnd=a=>a[Math.floor(Math.random()*a.length)],cl=(x,a,b)=>Math.max(a,Math.min(b,x)),gs=()=>Math.random()+Math.random()+Math.random()-1.5;
 /* ---------- depo ve işler: kendiliğinden satış yok, oyuncu iş seçer, mal depodan çıkar, para sonra gelir ---------- */
-/* satışı durdurma, S.sd[ürün]: 1 yeni satış yok, sözleşmeler sürer; 2 sözleşmelere de kendiliğinden mal gitmez.
-   Aynı ürünün malı ortak depoda durduğu için ürüne göre tutulur. Oyuncunun kendi bastığı satışa ve aldığı işe dokunmaz */
-const sdP=p=>S.sd?.[p]||0,sdDay=()=>{for(const p in S.sd||{})if(!S.fs.some(f=>f.p==p))delete S.sd[p]};
+/* bandı satışa kapatma, f.kp: 1 kendiliğinden satış yok, bandın sözleşmeleri sürer; 2 sözleşmelerine de kendiliğinden mal gitmez.
+   Yalnız o bandın malı ayrılır: fabrikadaki f.st ve depoya taşınan S.sa[bant]. Aynı ürünü yapan öbür bantlar satmaya devam eder.
+   Oyuncunun kendi bastığı satış ve aldığı iş önce açık malı, yetmezse kapalı malı kullanır */
+const dSt=p=>okD().reduce((a,d)=>a+(d.st[p]||0),0),kpL=(p,i)=>S.fs.filter(f=>f.kp&&f.p==p&&f.id!=i),
+ kpD=(p,i)=>S.sa?Math.min(dSt(p),kpL(p,i).reduce((a,f)=>a+(S.sa[f.id]||0),0)):0, // depodaki kapalı mal
+ avA=(p,i)=>{const l=ofP(p);if(!i&&l.length&&l.every(f=>f.kp))return 0;const k=kpL(p,i);return k.length?Math.max(0,stk(p)-kpD(p,i)-k.reduce((a,f)=>a+(f.b?0:f.st),0)):stk(p)}; // kendiliğinden satılabilecek mal, i: sözleşmenin bandı
+// kapalı mal defteri: bant açılınca ya da kapanınca silinir, depodaki maldan çok olamaz
+function saDay(){if(!S.sa)return;const t={};for(const i in S.sa){const f=fO(i);if(!f?.kp||!(S.sa[i]>1e-6))delete S.sa[i];else t[f.p]=(t[f.p]||0)+S.sa[i]}for(const p in t){const h=dSt(p);if(t[p]>h)for(const i in S.sa)if(fO(i).p==p&&!((S.sa[i]*=h/t[p])>1e-6))delete S.sa[i]}if(!Object.keys(S.sa).length)delete S.sa}
 const uv=p=>P[p].up*.6,ofP=p=>open_().filter(f=>f.p==p),nowT=()=>S.d+S.fr;
 const locs=p=>[...ofP(p).map(f=>({o:f,k:'st',c:f.c,f})),...okD().filter(d=>d.st[p]>0).map(d=>({o:d.st,k:p,c:d.c,d}))];
 const stk=p=>locs(p).reduce((a,l)=>a+l.o[l.k],0),prods=()=>[...new Set([...open_().map(f=>f.p),...S.ds.flatMap(d=>Object.keys(d.st).filter(p=>d.st[p]>1))])];
@@ -701,7 +706,10 @@ const ownV=o=>!o.kp&&MK[o.mk][1]=='try'&&locs(o.p).some(l=>C[l.c].r==o.mk)?freeV
 const jobDy=o=>{const oth=S.os.reduce((a,x)=>a+(x!=o&&x.on&&!x.ok&&x.p==o.p?x.q-x.got:0),0),w=ofP(o.p).reduce((a,f)=>a+(f.why?0:capM(f)*(1-tasSh(f))),0)/30-S.deals.reduce((a,d)=>a+(d.oto&&d.k!='m'&&fO(d.f)?.p==o.p&&dlW(d)>1?d.v/30:0),0);return(o.q-o.got-stk(o.p)+(o.on?0:oth))/Math.max(1e-9,w)};
 const jobDays=o=>(o.kp?.2:MK[o.mk][6])+o.tm;
 // depodan mal alır: yolu ucuz fabrikadan başlar
-function pull(p,mk,q,kp){const l=locs(p).sort((a,b)=>kp&&(b.d?.id==kp)-(a.d?.id==kp)||trP({p,c:a.c},mk,0)-trP({p,c:b.c},mk,0)),out=[];for(const x of l){const t=Math.min(x.o[x.k],q);if(t>0){x.o[x.k]-=t;q-=t;out.push([x,t])}if(q<=1e-6)break}return out}
+// i: kendiliğinden teslim yapan sözleşmenin bandı, başka bantların kapalı malına dokunmaz
+function pull(p,mk,q,kp,i){const l=locs(p).sort((a,b)=>kp&&(b.d?.id==kp)-(a.d?.id==kp)||trP({p,c:a.c},mk,0)-trP({p,c:b.c},mk,0)),out=[],al=(x,n)=>{const t=Math.max(0,Math.min(x.o[x.k],n));if(t>0){x.o[x.k]-=t;q-=t;const y=out.find(o=>o[0]==x);if(y)y[1]+=t;else out.push([x,t])}return t};
+ if(kpL(p).length){let B=dSt(p)-kpD(p,i),D=0;for(const x of l){if(q<=1e-6)break;if(x.f?.kp&&x.f.id!=i)continue;if(x.d){const t=al(x,Math.min(q,B));B-=t;D+=t}else al(x,q)}if(D&&S.sa?.[i])S.sa[i]=Math.max(0,S.sa[i]-D);if(i)return out}
+ for(const x of l){if(q<=1e-6)break;al(x,q)}saDay();return out}
 function fill(o){for(const[x,t]of pull(o.p,o.mk,o.q-o.got,o.kp)){o.got+=t;o.src=o.src||{};if(x.d?.t=='tas')o.ps=(o.ps||0)+t;const f=x.f||ofP(o.p)[0];if(f){o.src[f.id]=(o.src[f.id]||0)+t;f.td.sold=(f.td.sold||0)+t}}
  if(o.got>=o.q*.999){const v=o.own?ownV(o):null,T=jobTl(o),tr=jobTr(o)*(v?.35:1),ps=T*(o.ps||0)/o.q*tsh();cg('nak',-tr,o.who+', '+amt(o.p,o.q)+' '+pAd(o.p)+(v?', kendi aracın':''));cg('depo',-ps,o.who+' satışı');if(v)v.b=nowT()+MK[o.mk][6]*1.5;for(const i in o.src||{}){const f=fO(i),s=o.src[i]/o.q;if(f){add(f,'sale',T*s);add(f,'tr',(tr+ps)*s);f.td.sale=(f.td.sale||0)+T*s;f.td.cost=(f.td.cost||0)+(tr+ps)*s}}
   S.all+=T;S.job++;if(o.cur!='try')S.xp=[...(S.xp||[]).filter(x=>x[0]>S.d-90),[S.d,T]];o.ok=1;const n=nowT();S.sh.push({p:o.p,q:o.q,who:o.who,mk:o.mk,cur:o.cur,v:o.v,s:n,go:n+(o.kp?.1:MK[o.mk][6]),d:n+jobDays(o),vh:v?1:0,mu:o.mu});say(o.who+(o.kp?' malı depodan aldı':' malı yola çıktı')+(ps>1?', depocu payı '+tl(ps):''));return 1}}
@@ -873,12 +881,12 @@ function market(q){for(const p of prods())for(const mk of mks(p)){const f=rep(p)
 function flow(q){const broke=S.cash<-ekh();if(!broke)yanAl();S.en=Math.min(100,S.en+100*q);
  for(const f of S.fs){
   if(f.b){if(f.b.on){f.b.t-=q;if(f.b.t<=1e-6){f.b.on=0;f.b.st++;if(f.b.st>=ST.length){const self=f.b.self;f.b=null;f.w=self?0:P[f.p].w;if(self)S.me=f.id;f.ma=S.d;hmY(f);if(!gone)snd('big');say(C[f.c].ad+' '+(f.p=='iha'?'İHA':P[f.p].ad.toLocaleLowerCase('tr'))+' fabrikası üretime başladı')}else say(C[f.c].ad+': '+ST[f.b.st-1][0]+' tamam')}}if(!f.own&&f.b)owe('kira',rentM(f)/30*q,fN(f));continue}
-  if(f.up){f.up.t-=q;if(f.up.t<=1e-6){const u=f.up;f.up=null;if(u.k=='n')f.n++;else if(u.k=='au')f.au++;else if(u.k=='rb'){const a=need(f);f.rb=(f.rb||0)+1;u.x=rbAz(f,a-need(f))}else if(u.k=='mk'){f.q=u.q;f.z=0;f.bk=0}else if(u.k=='b'){f.w=u.w;f.mo=70;hmY(f)}else if(u.k=='p'){hdSat(f);const g=GOF[f.p],m=f.hm*rW(f.p)*mv(f);f.p=u.p;f.yk=0;f.st=0;f.ym=f.yc=0;f.pk={};f.pc={};if(GOF[f.p]==g)f.hm=m/(rW(f.p)*mv(f));else f.hm=f.hc=f.ko=f.kl=0;hmY(f);f.kn={};f.w=Math.min(f.w,kad(f))}say(C[f.c].ad+': '+(u.k=='n'?'yeni hat devrede':u.k=='au'?'otomasyon devrede':u.k=='rb'?'robot çalışmaya başladı'+(u.x?', '+u.x+' işçinin işini yapıyor':''):u.k=='mk'?'yeni makineler devrede':u.k=='b'?low(P[f.p].ad)+' bandı hazır, kadrosu işe başladı':'yeni ürüne geçildi'))}}
+  if(f.up){f.up.t-=q;if(f.up.t<=1e-6){const u=f.up;f.up=null;if(u.k=='n')f.n++;else if(u.k=='au')f.au++;else if(u.k=='rb'){const a=need(f);f.rb=(f.rb||0)+1;u.x=rbAz(f,a-need(f))}else if(u.k=='mk'){f.q=u.q;f.z=0;f.bk=0}else if(u.k=='b'){f.w=u.w;f.mo=70;hmY(f)}else if(u.k=='p'){hdSat(f);const g=GOF[f.p],m=f.hm*rW(f.p)*mv(f);f.p=u.p;f.kp=0;f.yk=0;f.st=0;f.ym=f.yc=0;f.pk={};f.pc={};if(GOF[f.p]==g)f.hm=m/(rW(f.p)*mv(f));else f.hm=f.hc=f.ko=f.kl=0;hmY(f);f.kn={};f.w=Math.min(f.w,kad(f))}say(C[f.c].ad+': '+(u.k=='n'?'yeni hat devrede':u.k=='au'?'otomasyon devrede':u.k=='rb'?'robot çalışmaya başladı'+(u.x?', '+u.x+' işçinin işini yapıyor':''):u.k=='mk'?'yeni makineler devrede':u.k=='b'?low(P[f.p].ad)+' bandı hazır, kadrosu işe başladı':'yeni ürüne geçildi'))}}
   const p=P[f.p],stMax=stM(f),T=f.td;
   f.why=f.dr?'Durduruldu':f.bk>0?'Makine tamirde':f.up?.k=='p'?'Ürün değişiyor':f.up?.k=='mk'?'Makine değişiyor':f.up?.k=='b'?'Bant kuruluyor':!staff(f)?'Çalışan yok':broke?'Para bitti':!f.oto&&f.hm<1?'Hammadde bitti':!f.oto&&!yK(f)&&f.ym<1?'Yan malzeme bitti':avP(f)<1?'Parça bitti':S.kt&&supL(f,dayR(f)/20)<.01?'Tedarik gelmedi':'';
   if(!f.why){const sh=tasSh(f),own=capM(f)/30*(1-sh)*q,hs=Math.min(1,avl(f)/(own||1)),ro=Math.min(hs,Math.max(0,stMax-f.st)/(own||1));make(f,own*ro*supL(f,own*ro));f.low=hs<1?1:0;f.full=f.st>=stMax*.99?1:0;if(sh){const x=S.tas.fee/S.tas.T*q;cg('fas',x,S.tas.who);add(f,'fas',x);S.all+=x}}
   else if(tasSh(f))S.tas.miss=(S.tas.miss||0)+q;
-  if(sdP(f.p)<2)for(const d of S.deals)if(d.oto&&d.f==f.id&&d.k!='m')for(const[x,v]of pull(f.p,C[f.c].r,Math.min(d.v/30*q,Math.max(0,dlW(d))))){d.got+=v;if(x.d?.t=='tas'){const t=v*d.pf*tsh();owe('depo',t,d.who+' sözleşmesi');add(f,'tr',t)}}
+  if(!(f.kp>1))for(const d of S.deals)if(d.oto&&d.f==f.id&&d.k!='m')for(const[x,v]of pull(f.p,C[f.c].r,Math.min(d.v/30*q,Math.max(0,dlW(d))),0,f.id)){d.got+=v;if(x.d?.t=='tas'){const t=v*d.pf*tsh();owe('depo',t,d.who+' sözleşmesi');add(f,'tr',t)}}
   if(f.st>stMax)f.st=stMax}
  for(const o of S.os)if(o.on&&!o.ok)fill(o);
  const n=nowT();for(const s of S.sh)if(s.d<=n+1e-6){{const n=(s.who||MK[s.mk][0])+(s.p?', '+amt(s.p,s.q)+' '+pAd(s.p):'');if(s.cur=='try')cg('sat',s.v,n);else if(S.auto)cg('sat',s.v*S.kr[s.cur]*.985,n);else{S.w[s.cur]+=s.v;kay('sat',0,n+'. Döviz hesabına',fx(s.cur,s.v))}}if(!gone)snd('buy');say((s.who||MK[s.mk][0])+' ödedi, +'+fx(s.cur,s.v))}
@@ -893,7 +901,7 @@ function make(f,own){const p=P[f.p];own=Math.min(own,avl(f));const ec=own*p.en*b
 // hm ana hammadde, ym yan malzeme: ikisi de "kaç ₺'lik mal çıkar" diye tutulur. yo: yan malzeme kendiliğinden gelir
 // yan malzeme müdürü (S.ymd) ya da bu işe bakan depo müdürü: eldeki ana hammaddeye yetecek kadar alır, en çok 7 günlük
 const YOM=38e3,yMg=()=>!!(S.ymd||S.lo.mg&&S.lo.tk.yan),yK=f=>f.yo||yMg();
-function yanAl(){if(!yMg())return;for(const f of open_()){if(f.oto||f.up?.k=='p'||f.up?.k=='b')continue;const d=dayR(f),h=Math.min(d*7,S.rw.some(a=>!(a.b>0)&&GOF[a.p]==GOF[f.p])?d*7:f.hm),x=h-f.ym,v=x*yP(f);if(h<1||f.ym>=Math.min(d,h*.5)||S.cash<v)continue;
+function yanAl(){if(!yMg())return;for(const f of open_()){if(f.oto||f.up?.k=='p'||f.up?.k=='b')continue;const d=dayR(f),h=Math.min(d*7,S.rw.some(a=>!(a.b>0)&&!a.dk&&GOF[a.p]==GOF[f.p])?d*7:f.hm),x=h-f.ym,v=x*yP(f);if(h<1||f.ym>=Math.min(d,h*.5)||S.cash<v)continue;
  const n=fN(f)+' için '+yanL(f,x).map(([ad,m,b])=>mik(m,b)+' '+low(ad)).join(', ');cg('yan',-v,n);mj('yan',n,-v);f.ym+=x;f.yc+=v}}
 const OTO=1.05,dayR=f=>Math.max(capM(f),P[f.p].R/P[f.p].w*C[f.c].sk*f.q)/30,avl=f=>Math.min(f.oto?Infinity:f.hm,f.oto||yK(f)?Infinity:f.ym,avP(f)),hmD=f=>f.hm/dayR(f),ymD=f=>f.ym/dayR(f),rawD=f=>yK(f)?hmD(f):Math.min(hmD(f),ymD(f)),
  fN=f=>P[f.p].ad+', '+C[f.c].ad,rOut=f=>['Hammadde bitti','Yan malzeme bitti','Parça bitti','Tedarik gelmedi'].includes(f.why),
@@ -964,10 +972,10 @@ const DUZ=[['Aynı ilde',1,.1],['Aynı bölgede',1.6,.2],['Başka bölgede',2.4,
 mrkD=()=>S.mrk?S.ds.find(d=>d.id==S.mrk&&d.t!='tas'&&!(d.b>0)):null,depF=f=>{const s=d=>d.id==f.dd?-9:d.id==S.mrk&&!f.dd?-5:duz(f.c,d.c)+(d.t=='tas'?.5:0);return okD().filter(d=>d.id==f.dd||(C[d.c].yd||0)==(C[f.c].yd||0)).sort((a,b)=>s(a)-s(b))};
 // fabrikadan depoya bir sefer: boş araç varsa onunla, yoksa nakliyeciyle
 const trip=f=>{const d=depF(f).filter(d=>dCap(d)-dUse(d)>=Math.min(1,dCap(d)*.02))[0];if(!d||f.st<pv(f.p)*.05)return null;const u=duz(f.c,d.c),ta=d.t=='tas',v=ta?null:freeV()[0],q=Math.min(f.st,(dCap(d)-dUse(d))*pv(f.p),(v?VH[v.k][1]:28)*pv(f.p));return{d,v,q,u,c:ta&&!u?0:moveC(f,q,u)*(v?.25:1)*(ta||d.w>=dN(d)?1:1.25)*(d.id==S.mrk?.75:1)}}; // personeli eksik depoda yükü nakliyeci indirir
-function move(f){const t=trip(f);if(!t)return 0;const g=DUZ[t.u][2];owe('nak',t.c,'Fabrikadan depoya, '+C[f.c].ad);add(f,'tr',t.c);f.st-=t.q;if(t.v)t.v.b=nowT()+g*2;S.tp.push({v:t.v?t.v.id:0,f:f.id,d:t.d.id,p:f.p,q:t.q,s:nowT(),e:nowT()+g});return t.q}
-function depots(q){const n=nowT(),sk=[];S.tp=S.tp.filter(t=>{if(t.e>n+1e-6)return 1;const d=dOf(t.d);if(d)d.st[t.p]=(d.st[t.p]||0)+t.q;else sk.push(t);return 0});for(const t of sk)putIn(t.p,t.q,1);
+function move(f){const t=trip(f);if(!t)return 0;const g=DUZ[t.u][2];owe('nak',t.c,'Fabrikadan depoya, '+C[f.c].ad);add(f,'tr',t.c);f.st-=t.q;if(t.v)t.v.b=nowT()+g*2;S.tp.push({v:t.v?t.v.id:0,f:f.id,d:t.d.id,p:f.p,q:t.q,s:nowT(),e:nowT()+g,kp:f.kp?1:0});return t.q}
+function depots(q){const n=nowT(),sk=[];S.tp=S.tp.filter(t=>{if(t.e>n+1e-6)return 1;const d=dOf(t.d);if(d){d.st[t.p]=(d.st[t.p]||0)+t.q;if(t.kp&&fO(t.f)?.kp)(S.sa??={})[t.f]=(S.sa[t.f]||0)+t.q}else sk.push(t);return 0});saDay();for(const t of sk)putIn(t.p,t.q,1);
  for(const d of S.ds)if(d.b>0&&(d.b-=q)<=1e-6){d.b=0;if(!gone)snd('big');say(C[d.c].ad+' deposu bitti')}
- if(S.ds.length)for(const f of open_()){if(f.dd==-1)continue;for(let k=0;k<6&&f.st>stM(f)*.4;k++){const t=trip(f);if(!t||f.st<stM(f)*(t.u||t.d.t!='tas'&&t.d.w<dN(t.d)?.7:.4)||S.tp.filter(x=>x.f==f.id).length>4+t.u*4)break;move(f)}}}
+ if(S.ds.length)for(const f of open_()){if(f.dd==-1&&!f.kp)continue;for(let k=0;k<6&&f.st>stM(f)*.4;k++){const t=trip(f);if(!t||f.st<stM(f)*(!f.kp&&(t.u||t.d.t!='tas'&&t.d.w<dN(t.d))?.7:.4)||S.tp.filter(x=>x.f==f.id).length>4+t.u*4)break;move(f)}}}
 // mal koyacak yer arar, sığmayan S.bek listesinde yer açılmasını bekler
 function putIn(p,v,dep){const F=()=>{for(const f of ofP(p)){const t=Math.min(v,Math.max(0,stM(f)-f.st));f.st+=t;v-=t}},D=()=>{for(const d of okD()){const t=Math.min(v,Math.max(0,dCap(d)-dUse(d))*pv(p));if(t>0){d.st[p]=(d.st[p]||0)+t;v-=t}}};if(dep){D();F()}else{F();D()}if(v>1){const b=S.bek.find(b=>b.p==p);if(b)b.v+=v;else S.bek.push({p,v})}return v}
 // kapanan deponun malı: önce öteki depolar ve fabrikalar, sığmayanı toptancıya
@@ -1014,12 +1022,15 @@ const rDst=(a,b)=>GDR*(ilOf(a)==ilOf(b)?.02:C[a].bl==C[b].bl?.05:C[a].r==C[b].r?
 const rUse=g=>open_().filter(f=>GOF[f.p]==g),rIsl=g=>S.rw.filter(a=>!(a.b>0)&&srcK(a)?.[0]==g),rIsN=g=>rIsl(g).reduce((s,a)=>s+rU(a.p)*a.n*rKd(a)*srcK(a)[1],0),rNeed=g=>rUse(g).reduce((s,f)=>s+dayR(f)*30*rW(f.p)*mv(f),0)+rIsN(g);
 // bu alanın aynı malı kullanan fabrikalara yetmesi için gereken büyüklük (öteki alanların payı düşülür)
 const rFul=a=>{const g=GOF[a.p],o=S.rw.filter(x=>x!=a&&GOF[x.p]==g).reduce((s,x)=>s+rU(x.p)*x.n*aY(x),0),k=Math.ceil((rNeed(g)-o)/(rU(a.p)*aY(a))*2)/2;return Math.min(20,Math.max(a.n,k))};
-const rCov=g=>{const n=rNeed(g);return n?Math.min(1,S.rw.reduce((s,x)=>s+(GOF[x.p]==g?rV(x):0),0)/n):0};
+const rCov=g=>{const n=rNeed(g);return n?Math.min(1,S.rw.reduce((s,x)=>s+(GOF[x.p]==g&&!x.dk?rV(x):0),0)/n):0};
 const rE0=p=>(KR0[p]||KRS[p][0])/KRS[p][0]/(1-(PSH[p]||0));
 function hmKuc(){let iade=0;for(const g of new Set(S.rw.map(a=>GOF[a.p]))){const l=rUse(g),nd=k=>l.reduce((s,f)=>s+dayR(f)*rW(f.p)*mv(f)*(k?rE0(f.p):1),0);
  for(const a of S.rw)if(GOF[a.p]==g&&rE0(a.p)>1){const e=rE0(a.p),r=nd(1)?nd(0)/nd(1):1/e,v0=rVal(a),st=a.st,dp=a.dp;a.st=a.dp=0;const v1=rVal({...a,n:a.n*e});a.n=Math.max(.1,r4(a.n*e*r));if(a.up)a.up=r4(a.up*e*r);a.w=a.w?Math.max(1,Math.min(a.w,rNd(a.c,a.p,a.n)||1)):0;iade+=Math.max(0,v1-rVal(a));a.st=st;a.dp=dp}}if(iade>1)cg('diger',iade,'Hammadde alanı küçüldü, farkı iade');return iade}
 // büyük alanların malını sanayici kapışır, tüccar daha iyi fiyat verir
-const TUC=.55,tuC=p=>KLH[GOF[p]]?.8:TUC,rTop=a=>(a.st+rDo(a)+(a.dp||0)*(1-tsh()))*tuC(a.p)*GDR*ixr(a.p)*kalF(geQ('h:'+GOF[a.p])); // fazlasını tüccar alır
+const TUC=.55,tuC=p=>KLH[GOF[p]]?.8:TUC,TUD=.7,tuD=p=>Math.max(TUD,tuC(p)), // kendi depondan toptan: alıcı pazarlıksız yükler, tüccardan iyi verir
+ rTop=(a,k=1)=>k*((a.st+(a.dp||0)*(1-tsh()))*tuC(a.p)+rDo(a)*tuD(a.p))*GDR*ixr(a.p)*kalF(geQ('h:'+GOF[a.p])); // fazlasını tüccar alır
+// alanın bekleyen malının k kadarını satar
+function rSat(a,k=1){const v=rTop(a,k),m=rEl(a)*k;a.st*=1-k;a.dp=(a.dp||0)*(1-k);for(const d in a.od||{})if((a.od[d]*=1-k)<1e-6)delete a.od[d];cg('sat',v,'Toptan, '+rAmt(a.p,m)+' '+low(RG[GOF[a.p]][0]));S.all+=v;return v}
 // miktar yazısı: her mal kendi birimiyle; kilo bini geçince ton olur
 const PLT={ton:1,gram:1e5,'bin m³':50,kilo:1000,litre:1000,adet:200,'m³':2,koli:50},rN1=n=>n<10?n.toLocaleString('tr-TR',{maximumFractionDigits:1}):num(Math.round(n)),rUn=p=>{const u=RG[GOF[p]][2];return u=='ton'?'kilo':u},rPn=p=>PLT[RG[GOF[p]][2]]*(RG[GOF[p]][2]=='ton'?1000:1);
 const rAmt=(p,v)=>{const g=RG[GOF[p]],n=v/g[3],t=g[2]=='ton'?n:g[2]=='kilo'?n/1000:0;return t>=1?rN1(t)+' ton':rN1(g[2]=='ton'?n*1000:n)+' '+rUn(p)};
@@ -1030,16 +1041,16 @@ const rEst=(c,p,n,own)=>{const a={c,p,n,own,w:rNd(c,p,n)},v=rV(a),l=rUse(GOF[p])
 const hmY=f=>{if(!f.oto&&!f.yo&&S.rw.some(a=>GOF[a.p]==GOF[f.p]))f.yo=1};
 function newRw(c,p,n,own){for(const f of S.fs)if(GOF[f.p]==GOF[p]&&!f.oto)f.yo=1;if(own==2)useA(c,rDn(p,n)*1000);S.rw.push({id:S.nid++,c,p,n,own:own?1:0,w:0,b:{t:4,b:4,s:4,c:3,a:2,m:3,o:5,h:2,y:4,d:8}[RG[GOF[p]][1]],gr:0,t:0,st:0,up:0})}
 // önce hammaddesi en az kalan fabrikaya verir, aynı malı kullanan fabrikalar eşitlenir
-function rGive(a){const all=rEl(a);if(all<1)return;const l=rUse(GOF[a.p]).filter(staff).map(f=>({f,k:dayR(f)*rW(f.p)*mv(f),d:hmD(f)})).filter(x=>x.d<14.8);if(!l.length)return;
+function rGive(a){const all=rEl(a);if(all<1||a.dk)return;const l=rUse(GOF[a.p]).filter(staff).map(f=>({f,k:dayR(f)*rW(f.p)*mv(f),d:hmD(f)})).filter(x=>x.d<14.8);if(!l.length)return;
  l.sort((x,y)=>x.d-y.d);let L=l[0].d,K=0,st=all,n=0;for(;n<l.length&&st>0;n++){K+=l[n].k;const nx=n+1<l.length?l[n+1].d:15,q=Math.min(st,(nx-L)*K);L+=q/K;st-=q;if(L<nx-1e-9){n++;break}}
  const u=l.slice(0,n).map(x=>({f:x.f,q:(L-x.d)*x.k})).filter(x=>x.q>0),T=u.reduce((s,x)=>s+x.q,0);if(T<K*.2&&all>K*.2)return;
  for(const{f,q}of u){const s0=Math.min(a.st,q),[o,ot]=rwCek(a,q-s0,f.c),s=s0+o,tr=(q-o)*rDst(a.c,f.c)+ot+(q-s)*tsh()*GDR;a.st-=s0;a.dp=Math.max(0,(a.dp||0)-(q-s));f.ko=(f.ko||0)+q/(rW(f.p)*mv(f));f.hm+=q/(rW(f.p)*mv(f));f.hc+=q*RCO+tr;owe('nak',tr-(q-s)*tsh()*GDR,'Tarladan '+fN(f));owe('depo',(q-s)*tsh()*GDR,low(RG[GOF[f.p]][0])+' saklama');a.gv=(a.gv||0)+q}a.st=Math.max(0,a.st)}
 // malın fabrikaya gidip gitmediği ve gitmiyorsa sebebi: [renk, yazı]
 const rwf=f=>f.why||(f.full?'Ürün deposu dolu':'');
-function rwDr(a){if(!(a.b>0)&&!rKd(a)&&rEl(a)<1)return['bad','İşçi bekliyor'];const l=rUse(GOF[a.p]),w=l.filter(staff);if(!l.length)return rIsl(GOF[a.p]).length?['goodt',RG[GOF[rIsl(GOF[a.p])[0].p]][6]+' işliyor']:S.fs.some(f=>f.b&&GOF[f.p]==GOF[a.p])?['','Fabrikan kuruluyor']:['bad','Kullanan fabrikan yok'];if(!w.length)return['bad','Fabrikanda çalışan yok'];
+function rwDr(a){if(!(a.b>0)&&!rKd(a)&&rEl(a)<1)return['bad','İşçi bekliyor'];if(a.dk)return['goodt','Depoda birikiyor'];const l=rUse(GOF[a.p]),w=l.filter(staff);if(!l.length)return rIsl(GOF[a.p]).length?['goodt',RG[GOF[rIsl(GOF[a.p])[0].p]][6]+' işliyor']:S.fs.some(f=>f.b&&GOF[f.p]==GOF[a.p])?['','Fabrikan kuruluyor']:['bad','Kullanan fabrikan yok'];if(!w.length)return['bad','Fabrikanda çalışan yok'];
  if(w.some(f=>hmD(f)<14.5))return['goodt','Fabrikana gidiyor'];const d=w.find(f=>!rwf(f));return d?['goodt','Fabrikanın deposu dolu']:['bad','Fabrikan duruyor']}
 // işleyen alan kaynağını önce senin alanlarından alır, alabildiğini döndürür
-function srcAl(g,s,a){let t=0;for(const x of S.rw)if(GOF[x.p]==g&&!(x.b>0)&&s-t>1e-6)for(const k of['st','dp']){const y=Math.min(x[k]||0,s-t);if(y>0){x[k]-=y;t+=y;x.gv=(x.gv||0)+y;owe('nak',y*rDst(x.c,a.c),low(RG[g][0])+', '+RG[GOF[a.p]][6])}if(k=='dp'&&s-t>1e-6&&x.od){const[y,tr]=rwCek(x,s-t,a.c);t+=y;x.gv=(x.gv||0)+y;owe('nak',tr,low(RG[g][0])+', '+RG[GOF[a.p]][6])}}return t}
+function srcAl(g,s,a){let t=0;for(const x of S.rw)if(GOF[x.p]==g&&!x.dk&&!(x.b>0)&&s-t>1e-6)for(const k of['st','dp']){const y=Math.min(x[k]||0,s-t);if(y>0){x[k]-=y;t+=y;x.gv=(x.gv||0)+y;owe('nak',y*rDst(x.c,a.c),low(RG[g][0])+', '+RG[GOF[a.p]][6])}if(k=='dp'&&s-t>1e-6&&x.od){const[y,tr]=rwCek(x,s-t,a.c);t+=y;x.gv=(x.gv||0)+y;owe('nak',tr,low(RG[g][0])+', '+RG[GOF[a.p]][6])}}return t}
 function areas(q){const broke=S.cash<-ekh();for(const a of S.rw){if(a.b>0){if((a.b-=q)<=1e-6){a.b=0;if(a.up){a.n+=a.up;a.up=0}a.w=Math.max(a.w,rNd(a.c,a.p,a.n));if(!gone)snd('big');say(C[a.c].ad+': '+RG[GOF[a.p]][6]+' hazır')}rGive(a);continue}
   if(a.ut>0&&(a.ut-=q)<=1e-6){const w0=rNd(a.c,a.p,a.n);a.ut=0;a.n=r4(a.n+a.up);a.up=0;a.w+=Math.max(0,rNd(a.c,a.p,a.n)-w0);if(!gone)snd('big');say(C[a.c].ad+': '+RG[GOF[a.p]][6]+' büyüdü')}
   if(!broke&&rKd(a)&&a.st+a.gr<rCap(a)){let v=rV(a)/30*q;const u=v/aY(a),sk=srcK(a);if(sk){const s=u*sk[1],t=srcAl(sk[0],s,a),r=ktR(sk[0]),k=s>0?(t+(s-t)*r)/s:1;owe('alan',u*k*Math.max(0,RIN-sk[1]*GDR),RG[GOF[a.p]][6]+', '+C[a.c].ad);owe('ham',(s-t)*r*GDR*ktM(sk[0]),RG[GOF[a.p]][6]+' için '+low(RG[sk[0]][0]));a.sk=(a.sk||0)+(t/(s||1)-(a.sk||0))*Math.min(1,q/3);v*=k}else owe('alan',u*rIp(a.p),RG[GOF[a.p]][6]+', '+C[a.c].ad);a.gr+=v;S.hv=(S.hv||0)+v*GDR*ixr(a.p);a.t+=q/RK[RG[GOF[a.p]][1]][1]}
@@ -1074,11 +1085,11 @@ function newDay(){gider();S.d++;gdK=1;S.fr=0;hfB=S.d%7?0:1;ebS();
  for(const o of S.os){if(!o.on){if(--o.t<=0)o.ok=1;continue}o.bit??=nowT()-1+o.t;if(gone){o.bit++;continue}o.t=Math.ceil(o.bit-nowT()-1e-6);if(o.t>0)continue;
   o.ok=1;const x=jobTl(o)*.1,y=putIn(o.p,o.got,1);cg('ceza',-x,o.who+' malı zamanında alamadı');const f=ofP(o.p)[0];if(f)add(f,'oth',x);say(o.who+' malı zamanında alamadı, '+tl(x)+' ceza');
   S.gec=[{d:S.d,who:o.who,p:o.p,n:o.n,got:o.got,x,y:y>1?1:0},...(S.gec||[])].slice(0,3)}S.os=S.os.filter(o=>!o.ok);
- if(gone){for(const d of[...S.deals].sort((a,b)=>(a.k=='m')-(b.k=='m')))if(fO(d.f)&&sdP(fO(d.f).p)<2)awy.soz+=giveDl(d);for(const d of S.deals)if(d.k=='m')d.end++} // oyuncu yokken sözleşmeye depodan mal verilir, yetmezse bekler
- for(const d of[...S.deals])if(d.k=='m'&&fO(d.f)&&sdP(fO(d.f).p)<2&&!dlDone(d)&&dlA(d)<uv(fO(d.f).p)*.5&&stk(fO(d.f).p)>=dlA(d))giveDl(d); // küsurat kalmasın
+ if(gone){for(const d of[...S.deals].sort((a,b)=>(a.k=='m')-(b.k=='m')))if(fO(d.f)&&!(fO(d.f).kp>1))awy.soz+=giveDl(d,0,1);for(const d of S.deals)if(d.k=='m')d.end++} // oyuncu yokken sözleşmeye depodan mal verilir, yetmezse bekler
+ for(const d of[...S.deals])if(d.k=='m'&&fO(d.f)&&!(fO(d.f).kp>1)&&!dlDone(d)&&dlA(d)<uv(fO(d.f).p)*.5&&avA(fO(d.f).p,d.f)>=dlA(d))giveDl(d,0,1); // küsurat kalmasın
  for(const d of[...S.deals])if(fO(d.f)&&dlDone(d))dlEnd(d,'Mal tamam',1);
  for(const d of S.deals)if(d.k=='m'&&S.d>=d.end){const f=fO(d.f),x=dlA(d)*d.pf*.2;cg('ceza',-x,d.who+' sözleşmesi yetişmedi');if(f)add(f,'oth',x);dlEnd(d,'Yetişmedi, '+tl(x)+' ceza')}
- sdDay();bekDay();tsDay();emDay();isDay();tzDay();hdDay();lojik();ktDay();kzDay();geDay();mrDay();ihDay();btDay();
+ saDay();bekDay();tsDay();emDay();isDay();tzDay();hdDay();lojik();ktDay();kzDay();geDay();mrDay();ihDay();btDay();
  if(S.tas){if(--S.tas.t<=0){say('Fason iş tamamlandı');S.tas=null}else if((S.tas.miss||0)>4){cg('ceza',-S.tas.fee*.2,S.tas.who+' işi geri çekti');say(S.tas.who+' işi geri çekti, tazminat ödedin');S.tas=null}}
  if(S.d%7==0){hafta();hfB=0;for(const a of S.rw){a.lg=a.gv||0;a.gv=0}}
  if(S.d%30==0){month();gdM();if(!S.tut&&!gone&&S.fs.length&&viA(S.d))say(AY[Math.floor(S.d/30)%12]+' vergi indirim ayı, vergin %'+Math.round(viO()*100)+' düşük')}gdK=0;
@@ -1091,8 +1102,8 @@ const day=()=>{flow(1-S.fr);newDay()};
 const GLR=36,satOk=()=>open_().some(f=>staff(f))||S.is.length>0||(S.tz||[]).some(a=>a.lv)||S.ds.some(d=>(d.em||[]).length);
 function awDay(bs){const o=[],O=[];for(const f of open_())if(staff(f)){if(!f.oto&&Math.min(f.hm,yK(f)?Infinity:f.ym)<dayR(f)){f.oto=1;o.push(f)}if(!prO(f)&&avP(f)<dayR(f)){f.po=1;O.push(f)}}
  day();for(const f of o)f.oto=0;for(const f of O)f.po=0;
- for(const p of new Set(open_().filter(f=>staff(f)&&!sdP(f.p)).map(f=>f.p))){let x=Math.max(0,stk(p)-(bs[p]||0)-rsv(p)),q=0;const L=ofP(p),cut=(b,k,n)=>{n=Math.min(n,b[k]||0);if(n>0){b[k]-=n;q+=n;x-=n}};
-  for(const f of L)cut(f,'st',Math.max(x,f.st+dayR(f)-stM(f)));if(x>1)for(const l of locs(p))if(x>1)cut(l.o,l.k,x);
+ for(const p of new Set(open_().filter(f=>staff(f)&&!f.kp).map(f=>f.p))){let x=Math.max(0,avA(p)-(bs[p]||0)-rsv(p,1)),q=0;const L=ofP(p).filter(f=>!f.kp),cut=(b,k,n)=>{n=Math.min(n,b[k]||0);if(n>0){b[k]-=n;q+=n;x-=n}};
+  for(const f of L)cut(f,'st',Math.max(x,f.st+dayR(f)-stM(f)));if(x>1)for(const l of locs(p))if(x>1&&!l.f?.kp)cut(l.o,l.k,x);
   if(q<1)continue;const f=L[0],v=q*priceF(f,C[f.c].r)*.8;cg('sat',v,'Sen yokken toptancıya, '+pAd(p));add(f,'sale',v);f.td.sold=(f.td.sold||0)+q;f.td.sale=(f.td.sale||0)+v;S.all+=v;awy.sat+=v}}
 /* haftalık: süreli sözleşme teslimi ve devlet kredisinin işçi şartı */
 function hafta(){for(const d of S.deals)if(d.k!='m'){const f=fO(d.f);if(!f||f.b)continue;dlPay(d,Math.max(0,d.got-(d.pd||0)));if(gone&&d.got<d.v*WK*.95){d.pd=d.got;continue}if(d.got<d.v*WK*.95&&d.age>0){const c=(d.v*WK-d.got)*.3;cg('ceza',-c,d.who+', eksik teslimat');add(f,'oth',c);d.no++;say(d.who+': eksik teslimat cezası '+tl(c))}else d.ok++;d.age++;d.got=Math.min(d.pre||0,d.v*WK);d.pre=(d.pre||0)-d.got;d.pd=d.got;d.t--}
@@ -1191,8 +1202,8 @@ const dlE=d=>Math.max(0,dlDay(d)-S.d),dlR=d=>{const n=dlE(d);return n<1||d.no?0:
 const dlDone=d=>dlA(d)<Math.max(1,uv(fO(d.f).p)*.02);
 function dlEnd(d,why,ok){const pr=ok?dlR(d):0,pa=dlSet(d,pr);const er=pr&&d.pm?dlE(d):0;S.deals=S.deals.filter(x=>x!=d);const f=fO(d.f);S.dh=[{who:d.who,p:f?.p,k:d.k,why,ok:ok||why=='Süresi doldu'?1:0,d:S.d,pa,er,pm:d.pm},...(S.dh||[])].slice(0,4);say(d.who+' sözleşmesi bitti. '+why+(pa?'. Paran geldi, +'+pa:'')+(er?', erken teslim primin +'+d.pm:''))}
 function signDl(i){const d=S.od.splice(i,1)[0];if(!d)return;if(d.k=='m')d.end=S.d+d.t*7;S.deals.push(d);return d}
-function giveDl(d,all){const f=fO(d.f),u=uv(f.p),h=stk(f.p),ih=all?dlA(d):dlW(d); // kalan bir tanenin altındaysa da verilir, yoksa sözleşme hiç bitmezdi
- const n=h>=ih-1e-6?ih:h>=dlW(d)-1e-6&&h<u?dlW(d):Math.floor(h/u+1e-6)*u;if(!(n>1e-6))return 0;let g=0,ps=0;for(const[x,v]of pull(f.p,C[f.c].r,n)){g+=v;if(x.d?.t=='tas')ps+=v*d.pf*tsh()}
+function giveDl(d,all,oto){const f=fO(d.f),u=uv(f.p),h=oto?avA(f.p,f.id):stk(f.p),ih=all?dlA(d):dlW(d); // kalan bir tanenin altındaysa da verilir, yoksa sözleşme hiç bitmezdi
+ const n=h>=ih-1e-6?ih:h>=dlW(d)-1e-6&&h<u?dlW(d):Math.floor(h/u+1e-6)*u;if(!(n>1e-6))return 0;let g=0,ps=0;for(const[x,v]of pull(f.p,C[f.c].r,n,0,oto?f.id:0)){g+=v;if(x.d?.t=='tas')ps+=v*d.pf*tsh()}
  const w=Math.min(g,Math.max(0,dlW(d))),lp=d.k!='m'&&dlA(d)-g<1?Math.max(0,d.got-(d.pd||0)):0,v=dlPay(d,g+lp);d.got+=w;d.pd=(d.pd||0)+w+lp;d.pre=(d.pre||0)+g-w;cg('depo',-ps,d.who+' sözleşmesi');if(ps)add(f,'tr',ps);f.td.sold=(f.td.sold||0)+g;f.td.sale=(f.td.sale||0)+v;f.td.cost=(f.td.cost||0)+ps;if(dlDone(d))dlEnd(d,'Mal tamam',1);return v-ps}
 // yurt dışı sözleşmesi: d.mk ülke, d.kr imza günkü kur. Para o ülkenin parasıyla gelir, nakliyesi teslimde kesilir
 const dlTr=d=>d.mk?trP(fO(d.f),d.mk,0):0,dlN=d=>d.pf-dlTr(d),dlF=(d,x)=>x*d.pf/(d.mk&&MK[d.mk][1]!='try'?d.kr:1),dlC=d=>d.mk?MK[d.mk][1]:'try';
