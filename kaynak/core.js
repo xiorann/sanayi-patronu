@@ -1039,7 +1039,7 @@ const MINI=.5,rSelf=(p,n)=>n<.75&&rU(p)*n*RWW<36e4, // en çok üç kişilik iş
  rDpC=a=>rU(a.p)*a.n*aY(a), // taşeron depo bir aylık malı alır
  rNd=(c,p,n)=>rSelf(p,n)?0:Math.max(1,Math.round(rU(p)*n*rWw(p)/wOld(C[c]))),rI=(p,n)=>GDR*rU(p)*n*Math.min(2.7,.6+Math.sqrt(n))*(KLH[GOF[p]]?2:1); // küçük iş ucuz, büyük iş pahalı
 const rLand=(c,p,n,o)=>o==2?0:o?rDn(p,n)*rDP(c):rDn(p,n)*rDP(c)*.018,rLs=a=>a.own?0:rDn(a.p,a.n)*C[a.c].rent*1500*.006*GDR*(a.km||1);
-const rKd=a=>rSelf(a.p,a.n)?1:Math.min(1,a.w/rNd(a.c,a.p,a.n)),rStp=a=>a.n<.5?.3:a.n<1?Math.max(.1,r1(1-a.n)):a.n<2?.5:1,r1=n=>Math.round(n*10)/10,r4=n=>Math.round(n*1e4)/1e4; // kadro oranı, bir büyütmenin payı
+const rKd=a=>rSelf(a.p,a.n)?1:Math.min(1,a.w/rNd(a.c,a.p,a.n)),rSon=a=>Math.max(0,r4(20-a.n)),rStp=a=>Math.min(rSon(a),a.n<.5?.3:a.n<1?Math.max(.1,r1(1-a.n)):a.n<2?.5:1),r1=n=>Math.round(n*10)/10,r4=n=>Math.round(n*1e4)/1e4; // kadro oranı, bir büyütmenin payı
 const rV=a=>rU(a.p)*a.n*aY(a)*rKd(a); // aylık çıkan mal, ₺
 const rFix=a=>a.b>0?rLs(a):a.w*wage(C[a.c])+rLs(a)+rI(a.p,a.n)*.005*GDR,rwM=()=>S.rw.reduce((s,a)=>s+rFix(a),0);
 const rCap=a=>rU(a.p)*a.n*aY(a)*.7,rVal=a=>rI(a.p,a.n)+(a.own?rDn(a.p,a.n)*rDP(a.c)*.9:0)+rEl(a)*.5+(a.ekv||0)*.5;
