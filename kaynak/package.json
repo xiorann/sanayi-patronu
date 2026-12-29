@@ -4,7 +4,8 @@
   "description": "Sanayi Patronu oyununun kaynağı",
   "scripts": {
     "oku": "node build.js",
-    "test": "node build.js && node cift.js && node smoke.js && node test.js && node yedek-test.js",
+    "test:ulkeler": "node ulkeler-test.js",
+    "test": "node ulkeler-test.js && node build.js && node cift.js && node smoke.js && node test.js && node yedek-test.js",
     "ekonomi": "node batma.js && node hamkontrol.js",
     "kur": "node build.js && node yayin.js && node site.js"
   },
