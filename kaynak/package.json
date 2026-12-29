@@ -1,0 +1,14 @@
+{
+  "name": "sanayi-patronu",
+  "private": true,
+  "description": "Sanayi Patronu oyununun kaynağı",
+  "scripts": {
+    "oku": "node build.js",
+    "test": "node build.js && node cift.js && node smoke.js && node test.js",
+    "ekonomi": "node batma.js && node hamkontrol.js",
+    "kur": "node build.js && node yayin.js && node site.js"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

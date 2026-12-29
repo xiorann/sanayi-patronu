@@ -1,0 +1,8 @@
+// telefon dokunuşu: gerçek touch olaylarıyla harita
+const {chromium,devices}=require('./tarayici');(async()=>{const b=await chromium.launch(),x=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined}),p=await x.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.route(/fonts\.g/,r=>r.abort());await p.goto('file://'+__dirname+'/index.html');
+const z=q=>p.evaluate(q=>{const e=document.querySelector(q),m=document.querySelector('.sc').getBoundingClientRect(),r=e.getBoundingClientRect();for(let i=1;i<20;i++)for(let j=1;j<20;j++){const X=r.left+r.width*i/20,Y=r.top+r.height*j/20;if(X>m.left+4&&X<m.right-4&&Y>m.top+60&&Y<m.bottom-60&&document.elementFromPoint(X,Y)==e)return[X,Y]}},q);
+await p.evaluate(()=>{S.named=1;S.tut=0;menu='';drawMenu();act('tab:map');act('reg:t')});let ok=0,n=0;
+for(let k=0;k<12;k++){await p.evaluate(()=>{cid='';render()});let a=await z('path[data-a="city:'+['ankara','konya','eskisehir'][k%3]+'"]');if(!a){console.log('görünmüyor',k);continue}n++;
+ // dokunuşun ortasında ekran yenilense bile
+ await p.touchscreen.tap(...a);const c1=await p.evaluate(()=>cid);const i=await p.evaluate(()=>ILID[ilOf(cid)]?.[3]);await p.waitForTimeout(420);a=await z('path[data-a="city:'+i+'"]');if(a)await p.touchscreen.tap(...a);await p.waitForTimeout(420);const c2=await p.evaluate(()=>cid);const m=await p.evaluate(()=>mkM(cid)[1]);const d=await z('path[data-a="city:'+m+'"]');if(d)await p.touchscreen.tap(...d);const c3=await p.evaluate(()=>cid);if(c1&&c2==i&&c3==m)ok++;else console.log(c1,i,c2,m,c3,!!a,!!d)}
+console.log('dokunuş',ok+'/'+n);await p.screenshot({path:__dirname+'/shots/91-dokun.png'});await b.close()})()

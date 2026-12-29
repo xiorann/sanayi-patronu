@@ -1,0 +1,3 @@
+// aynı isimli iki eylem ikincisini sessizce ezer, onu yakalar
+const a=require('acorn'),fs=require('fs');const t=a.parse(['core.js','ui.js','art.js'].map(f=>fs.readFileSync(__dirname+'/'+f,'utf8')).join('\n'),{ecmaVersion:'latest',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true});let n=0;
+const w=x=>{if(!x||typeof x!='object')return;if(Array.isArray(x))return x.forEach(w);if(x.type=='ObjectExpression'){const s={};for(const p of x.properties)if(p.key&&!p.computed){const k=p.key.name??p.key.value;if(s[k]&&x.properties.length>40){n++;console.log('iki kez',k)}s[k]=1}}for(const k in x)if(k!='type')w(x[k])};w(t);console.log('çift',n);process.exit(n?1:0)
