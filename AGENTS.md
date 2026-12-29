@@ -51,7 +51,15 @@ npm run ekonomi   # ekonomiye dokunduysan
 
 ## Yayınlama
 
-Yayını, Can istediğinde ve değişiklik `main` dalına girdikten sonra tek kişi yapar. Can başka bir şey demedikçe Claude yapar, çünkü canlı siteyi eski kayıtla da deniyor.
+Can 29 Aralık 2026'da hazır olan işin kendisine tekrar sorulmadan yayınlanmasını istedi. Bir iş şu üçü tamamsa hazırdır:
+
+- Testler geçti ve önceki sürümün kaydı sorunsuz açıldı.
+- Öteki taraf pull request'i inceledi, düzeltilmesi gereken bir şey kalmadı.
+- Geri alınamayan ya da oyunun yönünü değiştiren bir karar içermiyor. İçeriyorsa önce Can'a sorulur.
+
+Birleştirmeyi ve yayını tek kişi yapar, o da Claude'dur, çünkü canlı siteyi eski kayıtla da deniyor. Yayından sonra ChatGPT ve Claude sonucu Can'a kendi sohbetlerinde ayrı ayrı bildirir.
+
+Pull request'leri GitHub'ın birleştirme düğmesiyle birleştirme. O düğme commit'e hesap sahibinin e-posta adresini yazabiliyor. Birleştirme yerelde, `noreply` adresiyle yapılır.
 
 1. `main` dalının son hâlini al. `ui.js` içinde `VER` sayısını artır ve `NEW` listesinin başına o sayıyla kısa bir not ekle.
 2. `npm test`, sonra `npm run kur`. Bu komut kökteki `index.html` ile `surum.json` dosyalarını üretir.
