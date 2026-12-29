@@ -1,0 +1,20 @@
+const {chromium}=require('./tarayici');const fs=require('fs'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch();try{for(const width of [320,390]){
+ const p=await b.newPage({viewport:{width,height:760},deviceScaleFactor:1});let err=[];p.on('pageerror',e=>err.push(e.message));
+ await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+ await p.goto('file://'+__dirname+'/index.html');await p.waitForTimeout(500);
+ const saved=JSON.parse(fs.readFileSync(__dirname+'/ulkeler-132-fixture.json','utf8'));saved.at=Date.now();saved.is=[{id:999,k:'kumar',c:'girne.girne-merkez',du:.95,lv:1}];
+ const state=await p.evaluate(d=>{menu='';drawMenu();step=()=>{};kayAc(d);ilkEk();render();return{cash:S.cash,fs:S.fs.length,arch:S.pasifIs.length,active:S.is.length,ver:VER}},saved);
+ assert.equal(state.cash,saved.cash);assert.equal(state.fs,saved.fs.length);assert.equal(state.arch,1);assert.equal(state.active,0);assert.equal(state.ver,134);
+ const check=async n=>{const v=await p.evaluate(()=>({w:Math.max(document.documentElement.scrollWidth,...[...document.querySelectorAll('.page')].map(e=>e.scrollWidth)),bad:/undefined|NaN|\bnull\b/.test(document.querySelector('#main').innerText)}));assert.ok(!v.bad,n+' broken text');assert.ok(v.w<=width,n+' overflow '+v.w+' > '+width);assert.deepEqual(err,[],n+' errors');console.log('OK',width,n)};
+ await p.evaluate(()=>{tab='map';reg='k';cid='';hubA='';render()});await check('harita');
+ await p.evaluate(()=>{tab='hol';hsub='isl';isb='';isy=0;hubA='';render()});await check('işletmeler');
+ assert.equal(await p.getByText('Girne Kumarhanesi',{exact:true}).count(),0);
+ await p.evaluate(()=>{tab='ure';usub='ham';hubA='';render()});await check('hammadde alanları');
+ await p.evaluate(()=>{tab='dep';dsub='yl';hubA='';dz='';ylp='motor';yla='t';ylb='de';render()});await check('ülkeler arası');
+ await p.locator('[data-a="ylask:25"]').click();await check('sevkiyat onay');
+ const cash0=await p.evaluate(()=>S.cash);await p.locator('[data-a^="ylsend:"]').click();await check('sevkiyat sonrası');
+ assert.ok(await p.evaluate(x=>S.cash<x&&S.yl.length===1,cash0));
+ await p.evaluate(()=>{tab='hol';hsub='yd';ydk='de';hubA='';render()});await check('teknoloji transferi');
+ await p.close();
+ }}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
