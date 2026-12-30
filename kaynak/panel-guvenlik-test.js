@@ -1,0 +1,14 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/../yonetim/index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(js);
+const start=js.indexOf('const GU_NEDEN='),end=js.indexOf('const EK=',start);
+const c=vm.createContext({guvDurum:'yetki',D:{guvenlik:{}},esc:s=>String(s).replace(/</g,'&lt;'),bos:s=>s,sat:s=>s,za:()=> 'az önce'});
+vm.runInContext(js.slice(start,end),c);
+const render=()=>vm.runInContext('guvListe()',c);
+assert.match(render(),/henüz bağlı değil/);
+c.guvDurum='hazir';assert.match(render(),/Bekleyen rapor yok/);
+c.D.guvenlik.a={u:'<oyuncu>',t:1,k:'tekrar',d:'bekle'};
+c.D.guvenlik.b={u:'normal',t:2,k:'oturum',d:'kontrol'};
+c.D.guvenlik.bad={u:'sakla',t:3,k:'undefined',d:'bekle'};
+assert.match(render(),/Olağandışı işlem tekrarı/);assert.match(render(),/45 dakika kontrolü/);assert.match(render(),/&lt;oyuncu/);assert.doesNotMatch(render(),/sakla/);assert.doesNotMatch(render(),/data-e=/);assert.match(render(),/Otomatik ban uygulanmaz/);
+console.log('OK: panel sözdizimi, bağlantı yok, boş liste, normal kontrol, şüphe ayrımı, güvenli metin, yaptırım yok');
