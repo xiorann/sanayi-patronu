@@ -807,7 +807,7 @@ async function srOut(){if(srB||!S.sr)return;srB=1;srE='';render();try{const x=S.
 const srErr=e=>{srE=navigator.onLine===false?'İnternet yok. Bağlanınca yeniden dene.':'Sıralamaya şu an ulaşılamıyor. Biraz sonra yeniden dene.'};
 async function srGo(put){if(srB||!srOn()||!srWeb())return;srB=1;srE='';render();try{let c=0;if(put&&S.sr)await srPut().catch(e=>{if(e.message!='401')throw e;c=1});await srGet();if(c)srE='Sıralamadan çıkarıldın, holdingin listede görünmez.'}catch(e){srErr(e);if(S.sr&&!S.sr.u)S.sr=null}srB=0;save();render()}
 // oynarken beş dakikada bir sessizce gönderir
-setInterval(()=>{if(S.sr&&srOn()&&srWeb()&&!menu&&!srB&&!document.hidden&&Date.now()-srT>3e5){srT=Date.now();srPut().catch(()=>{})}},3e4);
+setInterval(()=>{if(S.sr&&srOn()&&srWeb()&&!menu&&!otBekliyor()&&!srB&&!document.hidden&&Date.now()-srT>3e5){srT=Date.now();srPut().catch(()=>{})}},3e4);
 const srHTML=()=>{if(!srWeb())return'<div class="card"><h2>Sıralama</h2><p>Sıralama oyunun internet adresinde açılır, burada çalışmaz.</p></div>';const me=S.sr&&srL?srL.findIndex(x=>x.id==S.sr.u):-1;
  return`${S.sr?`<div class="card"><div class="row"><div class="g"><h2>${me>=0?me+1+'. sıradasın':srL?'İlk 100’de değilsin':'Sıralamadasın'}</h2><p class="s">Holdingin ${lf(()=>tl(value()))}. Oynadıkça kendiliğinden güncellenir.</p></div></div><button class="lnk" data-a="srq">Listeden çık</button></div>`:`<div class="card"><h2>Sıralamaya katıl</h2><p>Holdinginin değeri oynayan herkesle aynı listede yarışır.</p><p class="s">Listeyi açan herkes şunları görür: patron adın <b>${esc(S.boss)}</b>, holdingin <b>${esc(S.name)}</b>, değeri ve fabrika sayın. Gerçek adın görünmesin istersen önce adını değiştir.</p><div class="two"><button class="btn alt" data-a="name">Adımı değiştir</button><button class="btn buy" data-a="srj" aria-disabled="${!!srB}">Katıl</button></div></div>`}
 <div class="card"><div class="row"><div class="g"><h2>En büyük holdingler</h2><p class="s">Fabrika, para, mal ve arsa dahil toplam değer.</p></div><button class="btn alt" data-a="srr" aria-disabled="${!!srB}">${srB?'Bakılıyor':'Yenile'}</button></div>${srE?`<p class="bad"><b>${srE}</b></p>`:''}${srL?srL.length?`<div class="srl">${srL.map((x,i)=>`<div class="${i==me?'me':''}"><i class="m${i}">${i+1}</i><span><b>${esc(x.h)}</b><small>${esc(x.a)}, ${num(x.f)} fabrika</small></span><b>${tl(x.v)}</b></div>`).join('')}</div>`:'<p class="s">Liste boş, ilk sen katıl.</p>':srB?'<p class="s">Liste geliyor.</p>':''}</div>`};
@@ -842,7 +842,7 @@ const pzErr=e=>{pzE=navigator.onLine===false?'İnternet yok. Bağlanınca yenide
 async function pzGo(fn){if(pzB||!srOn()||!srWeb())return;pzB=1;pzE='';const s=S,z=S.pz,gor=()=>{if(!menu&&tab=='sat'&&ssub=='oyp')render()};gor();
  try{if(z){const k=await srTok(z.x);if(S==s&&S.pz==z){save();await pzAl(k);if(fn)await fn(k);await pzIl(k)}}await pzGet()}catch(e){pzErr(e);if(S.pz&&!S.pz.x.u)S.pz=null}
  pzB=0;if(S==s)save();gor()}
-setInterval(()=>{if(!srOn()||!srWeb()||menu||pzB||document.hidden)return;const a=tab=='sat'&&ssub=='oyp';if((a||S.pz&&(S.pz.l.length||S.pz.d.length||S.pz.al))&&Date.now()-pzT>(a?6e4:15e4)){pzT=Date.now();pzGo()}},1e4);
+setInterval(()=>{if(!srOn()||!srWeb()||menu||otBekliyor()||pzB||document.hidden)return;const a=tab=='sat'&&ssub=='oyp';if((a||S.pz&&(S.pz.l.length||S.pz.d.length||S.pz.al))&&Date.now()-pzT>(a?6e4:15e4)){pzT=Date.now();pzGo()}},1e4);
 const pzDel=async z=>{const k=await srTok(z.x);for(const i of new Set([...z.l.map(x=>x.i),...z.d]))await srF(pzU(z.x.u+'_'+i,k),pzW('DELETE')).catch(()=>{})};
 const pzF=o=>o==100?'Normal fiyat':`<span class="${o<100?'goodt':'bad'}">%${Math.abs(o-100)} ${o<100?'ucuz':'pahalı'}</span>`;
 const pzHTML=()=>{if(!srWeb())return'<div class="card"><h2>Oyuncu pazarı</h2><p>Pazar oyunun internet adresinde açılır, burada çalışmaz.</p></div>';const z=S.pz,dis=pzB?' disabled':'',kart=(x,b,alt)=>`<div class="card"><div class="row">${ic(x.p)}<div class="g"><h2>${pzM(x.p,x.n)}</h2><p class="s">${alt}</p></div><b>${tl(pzV(x))}</b></div>${b}</div>`;
@@ -889,9 +889,9 @@ async function sohGn(){const e=$('#sohm'),m=(e?e.value:sohM).trim().replace(/\s+
 // üç günü geçen mesajları yazanlar temizler
 const sohTm=k=>srF(sohU('sohbet',k,`&orderBy=${encodeURIComponent('"t"')}&endAt=${Date.now()-SOG-6e4}&limitToFirst=20`)).then(o=>{const d={};for(const i in o||{})d['sohbet/'+i]=d['sikayet/'+i]=null;if(Object.keys(d).length)return srF(sohU('',k),pzW('PATCH',d))}).catch(()=>{});
 const sohSi=id=>sohGo(async k=>{await srF(sohU('',k),pzW('PATCH',{['sohbet/'+id]:null,['sikayet/'+id]:null}));sohL=sohL.filter(x=>x.id!=id);sohF=0});
-setInterval(()=>{if(!srOn()||!srWeb()||!sohC.on||menu||sohB||document.hidden)return;if(Date.now()-sohT>(sohD()?8e3:12e4)){sohT=Date.now();sohGo()}},2e3);
+setInterval(()=>{if(!srOn()||!srWeb()||!sohC.on||menu||otBekliyor()||sohB||document.hidden)return;if(Date.now()-sohT>(sohD()?8e3:12e4)){sohT=Date.now();sohGo()}},2e3);
 // oyun açıkken dakikada bir "buradayım" der: yalnız patron adı, holding adı ve an. Oyunun sahibi panelinde görür
-let aktT=0,aktB=0;async function aktGo(){if(aktB||menu||document.hidden||!srOn()||!srWeb()||!S.named||Date.now()-aktT<6e4)return;aktT=Date.now();aktB=1;try{const k=await sohTk();await srF(sohU('aktif/'+sohC.u,k),pzW('PUT',{a:temiz(S.boss).slice(0,18)||'Patron',h:temiz(S.name).slice(0,26)||'Holding',t:{'.sv':'timestamp'}}))}catch(e){}await hedGo();aktB=0}
+let aktT=0,aktB=0;async function aktGo(){if(aktB||menu||otBekliyor()||document.hidden||!srOn()||!srWeb()||!S.named||Date.now()-aktT<6e4)return;aktT=Date.now();aktB=1;try{const k=await sohTk();await srF(sohU('aktif/'+sohC.u,k),pzW('PUT',{a:temiz(S.boss).slice(0,18)||'Patron',h:temiz(S.name).slice(0,26)||'Holding',t:{'.sv':'timestamp'}}))}catch(e){}await hedGo();aktB=0}
 setInterval(aktGo,3e3);
 /* oyunun sahibinden gelen para: hediye/{oyuncu no}/{id} = {n, t, a, h, al}. Önce kayda ve cihaza iz konur, sonra al yazılır, para ondan sonra kasaya girer.
    S.hdb: {id: {u, n}} alınmakta olanlar, sohC.h: {id: hangi kayıt} aynı cihazdaki iki kayıt aynı parayı almasın, S.hdt: toplam, sıralamadan düşülür */
@@ -1108,26 +1108,26 @@ dno:()=>{if(menu){menu='home';drawMenu()}else shut();snd('tap')},
 new:i=>{nsl=+i||0;if(sv(nsl))return;dr={boss:S.boss,name:S.name,av:S.av,lg:S.lg};menu='form';snd('tap');drawMenu();return 1},
 play:i=>{i=+i;if(!sv(i))return;if(i!=slot){const s=S.snd,d=sv(i);if(S.named)SL[slot]=S;setSlot(i);wiz='';cid='';dsub='stok';dz='';ssub='is';usub='fab';isub='kad';tsub='';psub='kas';hsub='gen';load(d);S.snd=s}A.go()},
 sil:i=>{const d=sv(+i);if(d)dlg('Kaydı sil',`<p><b>${esc(d.name)}</b> kaydı silinsin mi? Fabrikalar ve para geri gelmez.</p>`,[['Vazgeç','x'],['Evet, sil','silgo:'+i,'alt']])},silgo:i=>{shut();snd('tap');wipe(+i);drawMenu()},
-go:()=>{menu='';drawMenu();snd('big');catchUp()},home:()=>{save(1);menu='home';snd('tap');drawMenu()},
+go:()=>{menu='';drawMenu();snd('big');catchUp()},home:()=>{save(1);otBitir();menu='home';snd('tap');drawMenu()},
 yeda:()=>{snd('tap');dlg('Kaydını yedekle','<p>Kaydın silinirse ya da telefonun değişirse oyuna yedekten devam edersin.</p><p class="s">Sıralama yerin yedeğe girmez, istersen yeniden katılırsın. Pazardaki ilanların da girmez, malları depona döner.</p>',[['Dosya olarak kaydet','yedd','buy'],['Kopyala','yedc','alt'],['Kapat','x','alt']])},
 yedd:()=>{if(window.claude)return dlg('Bu sayfada dosya inmiyor','<p>Yedeği kopyala, Notlar’a ya da kendine mesaj olarak yapıştır. Aynı işi görür.</p>',[['Kopyala','yedc','buy'],['Kapat','x','alt']]);const t=yedV(),ad='sanayi-patronu-yedek-'+new Date().toISOString().slice(0,10)+'.txt',f=new File([t],ad,{type:'text/plain'}),in_=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Yedek dosyası indirildi')};shut();
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>toast('Yedek hazır')).catch(e=>{if(e.name!='AbortError')in_()});else in_()},
 yedc:()=>{const t=yedV(),ol=()=>{shut();toast('Yedek kopyalandı, bir yere yapıştırıp sakla')},el=()=>{const a=document.createElement('textarea');a.value=t;$('#dlg>div').append(a);a.select();const k=document.execCommand('copy');a.remove();k?ol():yedN('Kopyalanamadı. Dosya olarak kaydetmeyi dene.')};navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(ol,el):el()},
 yedo:()=>{snd('tap');dlg('Yedekten aç','<label class="btn buy" style="display:grid;place-items:center;text-align:center">Yedek dosyasını seç<input type="file" id="yedf" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0"></label><p class="s">Kopyaladıysan buraya yapıştır:</p><textarea id="yedm" rows="3" aria-label="Kopyaladığın yedek" autocomplete="off" spellcheck="false"></textarea>',[['Yapıştırdığımı aç','yedy','alt'],['Kapat','x','alt']])},
 yedy:()=>{const t=$('#yedm').value;t.trim()?yedO(t):toast('Önce yedeği yapıştır')},
-yedk:()=>{const d=yedB,i=[0,1,2].find(k=>!sv(k));yedB=null;if(!d||i==null)return shut();if(!menu)save(1);const o=S,f0=fid;yedL(d);const y=S;S=o;fid=f0;if(!put1(kk(i),JSON.stringify(y)))return yedN('Bu cihazda kayıt için yer kalmadı ya da tarayıcı kaydetmeye izin vermiyor. Kayıtların aynı duruyor.');DEL[i]=0;if(i==slot){S=y;ilkEk()}else SL[i]=y;shut();menu='home';ok('big');drawMenu();toast('Yedek '+(i+1)+'. kayıt yerine eklendi')},
+yedk:()=>{const d=yedB,i=[0,1,2].find(k=>!sv(k));yedB=null;if(!d||i==null)return shut();if(!menu)save(1);const o=S,f0=fid;yedL(d);const y=S;S=o;fid=f0;if(!put1(kk(i),JSON.stringify(y)))return yedN('Bu cihazda kayıt için yer kalmadı ya da tarayıcı kaydetmeye izin vermiyor. Kayıtların aynı duruyor.');DEL[i]=0;if(i==slot){S=y;ilkEk()}else SL[i]=y;shut();otBitir();menu='home';ok('big');drawMenu();toast('Yedek '+(i+1)+'. kayıt yerine eklendi')},
 snd:()=>{S.snd^=1;snd('buy');if(menu){drawMenu();store()}},
 resetq:()=>dlg('Her şey silinsin mi?','<p>Para ve fabrikalar geri gelmez.</p>',[['Vazgeç','x'],['Evet, sıfırla','reset','alt']]),
 reset:()=>{const o=S;fid=0;S=Object.assign(fresh(),{boss:o.boss,name:o.name,av:o.av,lg:o.lg,snd:o.snd,named:o.boss?1:0,tut:o.tut?1:0});tab='map';reg='t';cid='';fid=0;wiz='';shut();bootAt=Date.now();save(1);snd('tap')},
 nws:()=>{nwDlg();snd('tap')},x:()=>{shut();if(S.bust)bustDlg()}};
 function bustDlg(){dlg('İflas ettin','<p>Elinde fabrika kalmadı, para da yeni bir tane kurmaya yetmiyor. Adın ve logon kalır, sermayeyi yeniden toplarsın.</p>',[['Yeniden başla','reset','buy']])}
-function act(s){const a=s.split(':'),h=hubA,k=hubA&&hubK();if(!Object.prototype.hasOwnProperty.call(A,a[0]))return;const r=A[a[0]](...a.slice(1));if(h&&h==hubA&&a[0]!='tab'&&(HB[a[0]]||hubK()!=k)){hubA='';toTop=1}if(r!==1)render()}
+function act(s){if(!menu&&(otKontrol()||otTekrar(s)))return;const a=s.split(':'),h=hubA,k=hubA&&hubK();if(!Object.prototype.hasOwnProperty.call(A,a[0]))return;const r=A[a[0]](...a.slice(1));if(h&&h==hubA&&a[0]!='tab'&&(HB[a[0]]||hubK()!=k)){hubA='';toTop=1}if(r!==1)render()}
 let down=0;addEventListener('pointerdown',()=>down=Date.now());for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>down=0,60));
 let toTop=0,tp=null,eat=0;addEventListener('pointerdown',e=>{eat=0;const b=e.target.closest?.('#map .sc [data-a]');tp=b&&e.isPrimary?{a:b.dataset.a,x:e.clientX,y:e.clientY,t:Date.now()}:null});
 addEventListener('pointerup',e=>{const p=tp;tp=null;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12&&Date.now()-p.t<900){eat=1;act(p.a)}});addEventListener('pointercancel',()=>tp=null);
-addEventListener('click',e=>{if(eat&&e.detail){eat=0;return}const b=e.target.closest('[data-a]');if(b){nvB=!!b.closest('nav');act(b.dataset.a);nvB=0}else if(e.target.id=='dlg')A.x()});
-addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='sohf')sohGn()});addEventListener('input',e=>{if(e.target.id=='sohm')sohM=e.target.value;if(e.target.id=='lq'){lq=e.target.value;$('#lr').innerHTML=listRows()}});
-addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#dlg').hidden)A.x();if((e.target.id=='nm'||e.target.id=='bn')&&e.key=='Enter')act('dok');const g=e.target.closest?.('g[data-a]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();act(g.dataset.a)}
+addEventListener('click',e=>{if(eat&&e.detail){eat=0;return}const b=e.target.closest('[data-a]');if(b){nvB=!!b.closest('nav');act(b.dataset.a);nvB=0}else if(e.target.id=='dlg'&&!otBekliyor())A.x()});
+addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='otform')otDogrula();else if(e.target.id=='sohf'&&!otKontrol())sohGn()});addEventListener('input',e=>{if(e.target.id=='sohm')sohM=e.target.value;if(e.target.id=='lq'){lq=e.target.value;$('#lr').innerHTML=listRows()}});
+addEventListener('keydown',e=>{if(otBekliyor()){if(e.key=='Tab'){const q=[$('#otinput'),$('#otform button')];e.preventDefault();q[document.activeElement===q[0]?1:0].focus()}return}if(e.key=='Escape'&&!$('#dlg').hidden)A.x();if((e.target.id=='nm'||e.target.id=='bn')&&e.key=='Enter')act('dok');const g=e.target.closest?.('g[data-a]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();act(g.dataset.a)}
 if(e.key=='Tab'&&!$('#dlg').hidden){const q=[...document.querySelectorAll('#dlg button,#dlg input')],i=q.indexOf(document.activeElement);e.preventDefault();q[(i+(e.shiftKey?-1:1)+q.length)%q.length].focus()}});
 /* ---------- kayıt ---------- */
 // üç kayıt yeri: S açık olan kayıt, SL diğerleri. İlk yer eski anahtarı kullanır, eski oyun orada durur
@@ -1175,7 +1175,41 @@ function mig(){const D=x=>S.d+Math.max(1,Math.ceil((x-S.d)/5));S.t50=1;S.fr=0;de
  if(S.loan){S.loan.r=rate()*WK;S.loan.p=inst(S.loan.left)}S.me=(open_().sort((a,b)=>a.w-b.w)[0]||{}).id||0;S.vis=S.vis||{}}
 // v5.3 kaydı: mal depoya geçer, bekleyen satışlar yola çıkar
 function mig6(){S.v6=1;S.os=[];S.dm={};S.job=0;S.od=[];S.to=[];for(const f of S.fs){f.mk=C[f.c].r;f.pr=1;f.air=0;f.out=0;f.hm=f.hm||0;f.hc=f.hc||0;f.oto=1;f.ld=0;f.why='';f.ml=Math.min(2,f.ml);delete f.tk.price;delete f.tk.way;if(!f.b&&f.sq>0){S.sh.push({mk:C[f.c].r,cur:'try',v:f.sq,s:S.d,go:S.d+1,d:S.d+2})}f.sq=0;const x=f.st-stM(f);if(!f.b&&x>0){f.st=stM(f);if(!okD().length)newDep(f.c,0,'tas');const d=depF(f)[0]||okD()[0],t=Math.min(x,dCap(d)*pv(f.p));d.st[f.p]=(d.st[f.p]||0)+t}}for(const s of S.sh)s.s=s.s??S.d}
-function catchUp(){const s=(Date.now()-(S.at||Date.now()))/1e3;if(s>GS)away(s);S.at=Date.now();render()}
+// Açık tarayıcı oturumu bazında yerel kontrol; güvenilir sunucu doğrulamasının yerine geçmez.
+const OT_MS=45*60e3,OT_KEY='fabrikator-acik-oturum';
+let otD=0,otKod='',otOdak=null,otSon='',otTik=[];
+function otOku(){try{const v=Number(sessionStorage.getItem(OT_KEY));return Number.isFinite(v)&&v>0?v:0}catch(e){return 0}}
+function otYaz(v){otD=v;try{v?sessionStorage.setItem(OT_KEY,String(v)):sessionStorage.removeItem(OT_KEY)}catch(e){}}
+function otBitir(){otYaz(0);otSon='';otTik=[];acc=0}
+function otBasla(n=Date.now()){if(!otD){otD=otOku();if(!otD||otD>n+OT_MS)otYaz(n+OT_MS)}}
+function otBekliyor(n=Date.now()){return !menu&&(!!otKod||!!otD&&n>=otD)}
+function otKilit(n=Date.now(),tekrar=false){
+ if(otKod)return;acc=0;
+ if(tekrar)otYaz(n);
+ const r=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(r);else r[0]=Math.floor(Math.random()*9000);
+ otKod=String(1000+r[0]%9000);otOdak=document.activeElement;
+ $('#otmetin').textContent=tekrar?'Çok hızlı tekrarlanan işlemler algılandı. Oyunun duraklatıldı.':'45 dakikalık oturum süren doldu. Oyunun duraklatıldı.';
+ $('#otkod').textContent=otKod;$('#otinput').value='';$('#othata').textContent='';
+ $('#app').inert=true;$('#dlg').inert=true;$('#otkontrol').hidden=false;
+ save(1);$('#otinput').focus({preventScroll:true});
+}
+function otKontrol(n=Date.now()){if(menu)return false;otBasla(n);if(!otBekliyor(n))return false;otKilit(n);return true}
+function otTekrar(s,n=Date.now()){
+ if(s!==otSon){otSon=s;otTik=[]}
+ otTik=otTik.filter(t=>t<=n&&n-t<2000);otTik.push(n);
+ if(otTik.length<40)return false;otKilit(n,true);return true
+}
+function otAc(n=Date.now()){
+ otKod='';otSon='';otTik=[];acc=0;S.at=n;
+ $('#otkontrol').hidden=true;$('#app').inert=!!menu;$('#dlg').inert=false;
+ save(1);if(otOdak?.isConnected)otOdak.focus({preventScroll:true});otOdak=null;render();
+}
+function otDogrula(){
+ if(!otKod)return;
+ if($('#otinput').value.trim()!==otKod){$('#othata').textContent='Kod eşleşmedi. Tekrar dene.';$('#otinput').focus();return}
+ const n=Date.now();otYaz(n+OT_MS);otAc(n);
+}
+function catchUp(){const n=Date.now();otBasla(n);const s=(Math.min(n,otD)-(S.at||n))/1e3;if(!otKod&&s>GS)away(s);S.at=n;render();otKontrol(n)}
 function away(s){const n=Math.min(GLR,Math.floor(s/GS));if(n<1||!S.fs.length&&!S.is.length&&!S.tz.length&&!S.yl.length&&!S.tki.length){S.at=Date.now();return}const W=()=>value()+malT()*.3,v=W(),m0=malT(),d0=S.d,c0=S.cash;let i=0,stop=0;gone=1;awy={soz:0,is:0,im:0,fix:0,sat:0};const bs=Object.fromEntries(prods().map(p=>[p,avA(p)]));
  for(;i<n;i++){if(satOk()&&S.cash>=-ekh()){awDay(bs);continue}const l=open_(),dl=S.deals.some(d=>fO(d.f)&&stk(fO(d.f).p)>=uv(fO(d.f).p));if(!S.fs.some(f=>f.b?.on||f.up)&&!S.sh.length&&!S.ts.length&&!S.yl.length&&!S.tki.length&&!S.ds.some(d=>d.b>0)&&(!l.length||l.every(f=>f.why||full(f)&&!trip(f)&&!S.tp.length)&&!dl)||S.cash<Math.min(0,c0)||S.cash-owT()<c0*.4&&!S.sh.length&&!dl){stop=1;break}day()}
  // oyuncu yokken iş zarar yazmaz, üretilen malın ve satışın %8’i kadar artı kalır: eksiği bu sürenin maaş ve kirasından düşülür
@@ -1194,14 +1228,14 @@ async function initCloud(){try{const u=await window.claude?.use?.('user'),d=awai
 function take(i,j){put1(kk(i),JSON.stringify(j));if(i==slot)load(j);else SL[i]=j}
 /* ---------- döngü ---------- */
 let lt=0,lu=0,ls=0,acc=0; // 50 saniye bir gün, saniyede bir işler
-function step(dt){acc+=dt;let g=0;while(acc>=1&&g++<120){acc--;const q=Math.min(1/GS,1-S.fr);flow(q);S.fr+=q;if(S.fr>1-1e-6)newDay();if(S.bust||!$('#dlg').hidden){acc=0;break}}if(S.bust&&$('#dlg').hidden)bustDlg()}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-lt)/1e3,1);lt=t;if(document.hidden||!dt||menu)return;if(nwP&&$('#dlg').hidden&&!S.tut&&!S.bust){nwP=0;nwDlg(nwV)}if(S.gi&&$('#dlg').hidden){const v=S.gi;S.gi=0;dlg('Ar-Ge paran geri geldi',`<p><b class="goodt">${tl(v)}</b> kasana yattı. Ar-Ge kuralı değişti, kalite sıfırdan başlıyor. İstersen yeniden başlat.</p>`,[['Tamam','x','buy']])}if(S.hdm&&$('#dlg').hidden&&!S.tut){const v=S.hdm;S.hdm=0;snd('big');dlg('Kasana para geldi',`<p style="font-size:26px;font-weight:900" class="goodt">+${tl(v)}</p><p>Oyunun yönetimi sana hediye gönderdi. Vergisi yok, sıralamadaki değerini de değiştirmez.</p>`,[['Tamam','x','buy']])}if($('#dlg').hidden)step(dt);
+function step(dt){if(otKontrol())return;acc+=dt;let g=0;while(acc>=1&&g++<120){acc--;const q=Math.min(1/GS,1-S.fr);flow(q);S.fr+=q;if(S.fr>1-1e-6)newDay();if(S.bust||!$('#dlg').hidden){acc=0;break}}if(S.bust&&$('#dlg').hidden)bustDlg()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-lt)/1e3,1);lt=t;if(document.hidden||!dt||menu)return;if(otKontrol())return;if(nwP&&$('#dlg').hidden&&!S.tut&&!S.bust){nwP=0;nwDlg(nwV)}if(S.gi&&$('#dlg').hidden){const v=S.gi;S.gi=0;dlg('Ar-Ge paran geri geldi',`<p><b class="goodt">${tl(v)}</b> kasana yattı. Ar-Ge kuralı değişti, kalite sıfırdan başlıyor. İstersen yeniden başlat.</p>`,[['Tamam','x','buy']])}if(S.hdm&&$('#dlg').hidden&&!S.tut){const v=S.hdm;S.hdm=0;snd('big');dlg('Kasana para geldi',`<p style="font-size:26px;font-weight:900" class="goodt">+${tl(v)}</p><p>Oyunun yönetimi sana hediye gönderdi. Vergisi yok, sıralamadaki değerini de değiştirmez.</p>`,[['Tamam','x','buy']])}if($('#dlg').hidden)step(dt);
  if(t-lu>250){lu=t;if((!down||Date.now()-down>1500)&&$('#dlg').hidden&&document.activeElement?.id!='sohm'&&sig()!=psig)render();else live()}if(t-ls>5e3){ls=t;save()}}
 /* güncelleme duyurusu: sitedeki sayfanın tarihi açık olandan yeniyse üstte yazı çıkar, basınca kaydedip yeniler.
  claude.ai sayfası kendini zaten yenilediği için yalnız sitede bakılır. surum.json sürüm numarası aynıysa güncelleme sessizdir, yazı çıkmaz */
 let ynV=0,ynT=0;const ynBak=async()=>{if(ynV||!/\.github\.io$/.test(location.hostname)||Date.now()-ynT<6e4)return;ynT=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),y=Date.parse(r.headers.get('last-modified')),b=new Date(document.lastModified).getTime();if(!r.ok||y<=b+6e4)return;let v=VER+1;try{const q=await fetch('surum.json?'+y,{cache:'no-store'});if(q.ok)v=(await q.json()).v}catch(e){}if(v>VER)ynV=1}catch(e){}};
 setInterval(()=>{if(!document.hidden)ynBak()},3e5);setTimeout(ynBak,8e3);
-let hid=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)ynBak();if(document.hidden){hid=Date.now();save(1)}else{if(!menu&&hid&&Date.now()-hid>GS*1e3&&$('#dlg').hidden){away((Date.now()-hid)/1e3);render()}hid=0;lt=performance.now()}});
+let hid=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)ynBak();if(document.hidden){hid=Date.now();save(1)}else{if(!menu){const n=Date.now();otBasla(n);const s=(Math.min(n,otD)-Math.max(hid,S.at||hid))/1e3;if(hid&&!otKod&&s>GS&&$('#dlg').hidden){away(s);render()}otKontrol(n)}hid=0;lt=performance.now()}});
 addEventListener('pagehide',()=>{if(!hid)save(1)});
 function boot(){let o=null;const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},h=window.claude?.hot?.data,A1=[0,1,2].map(i=>{const d=rd(kk(i));return good(d)?d:null});o=rd('fabrikator-v1');const hs=h?.slot|0;if(good(h?.S)&&(!A1[hs]||h.S.at>=A1[hs].at))A1[hs]=h.S;
  A1.forEach((d,i)=>{BA[i]=d?.at||0;SL[i]=d});let y=rd('fabrikator-yer');if(good(h?.S))y=hs;if(!A1[y]){y=0;A1.forEach((d,i)=>{if(d&&(!A1[y]||d.at>A1[y].at))y=i})}slot=y;
