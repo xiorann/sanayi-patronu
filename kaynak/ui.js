@@ -1121,13 +1121,13 @@ resetq:()=>dlg('Her şey silinsin mi?','<p>Para ve fabrikalar geri gelmez.</p>',
 reset:()=>{const o=S;fid=0;S=Object.assign(fresh(),{boss:o.boss,name:o.name,av:o.av,lg:o.lg,snd:o.snd,named:o.boss?1:0,tut:o.tut?1:0});tab='map';reg='t';cid='';fid=0;wiz='';shut();bootAt=Date.now();save(1);snd('tap')},
 nws:()=>{nwDlg();snd('tap')},x:()=>{shut();if(S.bust)bustDlg()}};
 function bustDlg(){dlg('İflas ettin','<p>Elinde fabrika kalmadı, para da yeni bir tane kurmaya yetmiyor. Adın ve logon kalır, sermayeyi yeniden toplarsın.</p>',[['Yeniden başla','reset','buy']])}
-function act(s){if(!menu&&(otKontrol()||otTekrar(s)))return;const a=s.split(':'),h=hubA,k=hubA&&hubK();if(!Object.prototype.hasOwnProperty.call(A,a[0]))return;const r=A[a[0]](...a.slice(1));if(h&&h==hubA&&a[0]!='tab'&&(HB[a[0]]||hubK()!=k)){hubA='';toTop=1}if(r!==1)render()}
+function act(s,etkin=false){if(!menu&&(otKontrol()||etkin&&otTekrar(s)))return;const a=s.split(':'),h=hubA,k=hubA&&hubK();if(!Object.prototype.hasOwnProperty.call(A,a[0]))return;const r=A[a[0]](...a.slice(1));if(h&&h==hubA&&a[0]!='tab'&&(HB[a[0]]||hubK()!=k)){hubA='';toTop=1}if(r!==1)render()}
 let down=0;addEventListener('pointerdown',()=>down=Date.now());for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>down=0,60));
 let toTop=0,tp=null,eat=0;addEventListener('pointerdown',e=>{eat=0;const b=e.target.closest?.('#map .sc [data-a]');tp=b&&e.isPrimary?{a:b.dataset.a,x:e.clientX,y:e.clientY,t:Date.now()}:null});
-addEventListener('pointerup',e=>{const p=tp;tp=null;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12&&Date.now()-p.t<900){eat=1;act(p.a)}});addEventListener('pointercancel',()=>tp=null);
-addEventListener('click',e=>{if(eat&&e.detail){eat=0;return}const b=e.target.closest('[data-a]');if(b){nvB=!!b.closest('nav');act(b.dataset.a);nvB=0}else if(e.target.id=='dlg'&&!otBekliyor())A.x()});
+addEventListener('pointerup',e=>{const p=tp;tp=null;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12&&Date.now()-p.t<900){eat=1;act(p.a,true)}});addEventListener('pointercancel',()=>tp=null);
+addEventListener('click',e=>{if(eat&&e.detail){eat=0;return}const b=e.target.closest('[data-a]');if(b){nvB=!!b.closest('nav');act(b.dataset.a,true);nvB=0}else if(e.target.id=='dlg'&&!otBekliyor())A.x()});
 addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='otform')otDogrula();else if(e.target.id=='sohf'&&!otKontrol())sohGn()});addEventListener('input',e=>{if(e.target.id=='sohm')sohM=e.target.value;if(e.target.id=='lq'){lq=e.target.value;$('#lr').innerHTML=listRows()}});
-addEventListener('keydown',e=>{if(otBekliyor()){if(e.key=='Tab'){const q=[$('#otinput'),$('#otform button')];e.preventDefault();q[document.activeElement===q[0]?1:0].focus()}return}if(e.key=='Escape'&&!$('#dlg').hidden)A.x();if((e.target.id=='nm'||e.target.id=='bn')&&e.key=='Enter')act('dok');const g=e.target.closest?.('g[data-a]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();act(g.dataset.a)}
+addEventListener('keydown',e=>{if(otBekliyor()){if(e.key=='Tab'){const q=[$('#otinput'),$('#otform button')];e.preventDefault();q[document.activeElement===q[0]?1:0].focus()}return}if(e.key=='Escape'&&!$('#dlg').hidden)A.x();if((e.target.id=='nm'||e.target.id=='bn')&&e.key=='Enter')act('dok',true);const g=e.target.closest?.('g[data-a]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();act(g.dataset.a,true)}
 if(e.key=='Tab'&&!$('#dlg').hidden){const q=[...document.querySelectorAll('#dlg button,#dlg input')],i=q.indexOf(document.activeElement);e.preventDefault();q[(i+(e.shiftKey?-1:1)+q.length)%q.length].focus()}});
 /* ---------- kayıt ---------- */
 // üç kayıt yeri: S açık olan kayıt, SL diğerleri. İlk yer eski anahtarı kullanır, eski oyun orada durur
@@ -1178,12 +1178,13 @@ function mig6(){S.v6=1;S.os=[];S.dm={};S.job=0;S.od=[];S.to=[];for(const f of S.
 // Açık tarayıcı oturumu bazında yerel kontrol; güvenilir sunucu doğrulamasının yerine geçmez.
 const OT_MS=45*60e3,OT_KEY='fabrikator-acik-oturum';
 let otD=0,otKod='',otOdak=null,otSon='',otTik=[];
+const otSimdi=()=>performance.timeOrigin+performance.now();
 function otOku(){try{const v=Number(sessionStorage.getItem(OT_KEY));return Number.isFinite(v)&&v>0?v:0}catch(e){return 0}}
 function otYaz(v){otD=v;try{v?sessionStorage.setItem(OT_KEY,String(v)):sessionStorage.removeItem(OT_KEY)}catch(e){}}
 function otBitir(){otYaz(0);otSon='';otTik=[];acc=0}
-function otBasla(n=Date.now()){if(!otD){otD=otOku();if(!otD||otD>n+OT_MS)otYaz(n+OT_MS)}}
-function otBekliyor(n=Date.now()){return !menu&&(!!otKod||!!otD&&n>=otD)}
-function otKilit(n=Date.now(),tekrar=false){
+function otBasla(n=otSimdi()){if(!otD){otD=otOku();if(!otD||otD>n+OT_MS)otYaz(n+OT_MS)}}
+function otBekliyor(n=otSimdi()){return !menu&&(!!otKod||!!otD&&n>=otD)}
+function otKilit(n=otSimdi(),tekrar=false){
  if(otKod)return;acc=0;
  if(tekrar)otYaz(n);
  const r=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(r);else r[0]=Math.floor(Math.random()*9000);
@@ -1193,8 +1194,8 @@ function otKilit(n=Date.now(),tekrar=false){
  $('#app').inert=true;$('#dlg').inert=true;$('#otkontrol').hidden=false;
  save(1);$('#otinput').focus({preventScroll:true});
 }
-function otKontrol(n=Date.now()){if(menu)return false;otBasla(n);if(!otBekliyor(n))return false;otKilit(n);return true}
-function otTekrar(s,n=Date.now()){
+function otKontrol(n=otSimdi()){if(menu)return false;otBasla(n);if(!otBekliyor(n))return false;otKilit(n);return true}
+function otTekrar(s,n=otSimdi()){
  if(s!==otSon){otSon=s;otTik=[]}
  otTik=otTik.filter(t=>t<=n&&n-t<2000);otTik.push(n);
  if(otTik.length<40)return false;otKilit(n,true);return true
@@ -1207,9 +1208,9 @@ function otAc(n=Date.now()){
 function otDogrula(){
  if(!otKod)return;
  if($('#otinput').value.trim()!==otKod){$('#othata').textContent='Kod eşleşmedi. Tekrar dene.';$('#otinput').focus();return}
- const n=Date.now();otYaz(n+OT_MS);otAc(n);
+ otYaz(otSimdi()+OT_MS);otAc();
 }
-function catchUp(){const n=Date.now();otBasla(n);const s=(Math.min(n,otD)-(S.at||n))/1e3;if(!otKod&&s>GS)away(s);S.at=n;render();otKontrol(n)}
+function catchUp(){const n=Date.now();otBasla();const s=(n-Math.max(0,otSimdi()-otD)-(S.at||n))/1e3;if(!otKod&&s>GS)away(s);S.at=n;render();otKontrol()}
 function away(s){const n=Math.min(GLR,Math.floor(s/GS));if(n<1||!S.fs.length&&!S.is.length&&!S.tz.length&&!S.yl.length&&!S.tki.length){S.at=Date.now();return}const W=()=>value()+malT()*.3,v=W(),m0=malT(),d0=S.d,c0=S.cash;let i=0,stop=0;gone=1;awy={soz:0,is:0,im:0,fix:0,sat:0};const bs=Object.fromEntries(prods().map(p=>[p,avA(p)]));
  for(;i<n;i++){if(satOk()&&S.cash>=-ekh()){awDay(bs);continue}const l=open_(),dl=S.deals.some(d=>fO(d.f)&&stk(fO(d.f).p)>=uv(fO(d.f).p));if(!S.fs.some(f=>f.b?.on||f.up)&&!S.sh.length&&!S.ts.length&&!S.yl.length&&!S.tki.length&&!S.ds.some(d=>d.b>0)&&(!l.length||l.every(f=>f.why||full(f)&&!trip(f)&&!S.tp.length)&&!dl)||S.cash<Math.min(0,c0)||S.cash-owT()<c0*.4&&!S.sh.length&&!dl){stop=1;break}day()}
  // oyuncu yokken iş zarar yazmaz, üretilen malın ve satışın %8’i kadar artı kalır: eksiği bu sürenin maaş ve kirasından düşülür
@@ -1235,7 +1236,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-lt)/1e3,1);l
  claude.ai sayfası kendini zaten yenilediği için yalnız sitede bakılır. surum.json sürüm numarası aynıysa güncelleme sessizdir, yazı çıkmaz */
 let ynV=0,ynT=0;const ynBak=async()=>{if(ynV||!/\.github\.io$/.test(location.hostname)||Date.now()-ynT<6e4)return;ynT=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),y=Date.parse(r.headers.get('last-modified')),b=new Date(document.lastModified).getTime();if(!r.ok||y<=b+6e4)return;let v=VER+1;try{const q=await fetch('surum.json?'+y,{cache:'no-store'});if(q.ok)v=(await q.json()).v}catch(e){}if(v>VER)ynV=1}catch(e){}};
 setInterval(()=>{if(!document.hidden)ynBak()},3e5);setTimeout(ynBak,8e3);
-let hid=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)ynBak();if(document.hidden){hid=Date.now();save(1)}else{if(!menu){const n=Date.now();otBasla(n);const s=(Math.min(n,otD)-Math.max(hid,S.at||hid))/1e3;if(hid&&!otKod&&s>GS&&$('#dlg').hidden){away(s);render()}otKontrol(n)}hid=0;lt=performance.now()}});
+let hid=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)ynBak();if(document.hidden){hid=Date.now();save(1)}else{if(!menu){const n=Date.now();otBasla();const s=(n-Math.max(0,otSimdi()-otD)-Math.max(hid,S.at||hid))/1e3;if(hid&&!otKod&&s>GS&&$('#dlg').hidden){away(s);render()}otKontrol()}hid=0;lt=performance.now()}});
 addEventListener('pagehide',()=>{if(!hid)save(1)});
 function boot(){let o=null;const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},h=window.claude?.hot?.data,A1=[0,1,2].map(i=>{const d=rd(kk(i));return good(d)?d:null});o=rd('fabrikator-v1');const hs=h?.slot|0;if(good(h?.S)&&(!A1[hs]||h.S.at>=A1[hs].at))A1[hs]=h.S;
  A1.forEach((d,i)=>{BA[i]=d?.at||0;SL[i]=d});let y=rd('fabrikator-yer');if(good(h?.S))y=hs;if(!A1[y]){y=0;A1.forEach((d,i)=>{if(d&&(!A1[y]||d.at>A1[y].at))y=i})}slot=y;

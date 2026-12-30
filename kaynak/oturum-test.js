@@ -29,9 +29,9 @@ const fixture=JSON.parse(fs.readFileSync(__dirname+'/ulkeler-132-fixture.json','
  assert.ok(await p.locator('#otkontrol').isHidden());
  assert.ok(await E(()=>!$('#app').inert&&otD-Date.now()>OT_MS-2000));
  assert.equal(await E(()=>JSON.stringify([S.cash,S.d,S.fr,S.fs])),before,'save did not survive verification');
- await E(()=>{for(let i=0;i<39;i++)act('tab:ure')});
+ await E(()=>{for(let i=0;i<39;i++)document.querySelector('nav [data-a="tab:ure"]').click()});
  assert.ok(await p.locator('#otkontrol').isHidden(),'normal count locked');
- await E(()=>act('tab:ure'));
+ await E(()=>document.querySelector('nav [data-a="tab:ure"]').click());
  assert.ok(await p.locator('#otkontrol').isVisible(),'repetitive burst did not lock');
  assert.match(await p.locator('#otmetin').innerText(),/Çok hızlı/);
  assert.deepEqual(errors,[]);console.log(width+'px: 45 dakika, kayıt, yenileme, yanlış kod, doğru kod, tekrar şüphesi, taşma ve erişilebilirlik OK');
