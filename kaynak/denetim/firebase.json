@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "source": "functions",
+    "codebase": "skor-denetim",
+    "ignore": ["node_modules", "audit.test.js", ".git", "firebase-debug.log"]
+  },
+  "emulators": { "functions": { "port": 5001 }, "database": { "port": 9000 } }
+}

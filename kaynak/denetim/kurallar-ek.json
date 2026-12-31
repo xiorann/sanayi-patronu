@@ -1,0 +1,12 @@
+{
+  "guvenlik": {
+    ".read": "auth != null && root.child('yonetici').child(auth.uid).val() === true",
+    ".write": false,
+    ".indexOn": ["t"]
+  },
+  "skorGecmisi": {
+    ".read": "auth != null && root.child('yonetici').child(auth.uid).val() === true",
+    ".write": false,
+    ".indexOn": ["t", "u"]
+  }
+}
